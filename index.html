@@ -1633,6 +1633,16 @@ button,a,label,[role=button],.vcard,.ktile,.pcol,.tabbar,.mtop,.hw,.rv,img,svg{-
 @media (min-width:1024px) and (max-width:1179px){.hdr .menu .mfaq{display:none}.hdr .menu a{padding:8px 10px;font-size:14px}}
 
 a[hidden],[hidden]{display:none!important}
+
+/* desktop: sticky navigation on scroll */
+@keyframes hstickIn{from{transform:translateY(-100%)}to{transform:none}}
+@media (min-width:861px){
+ body.hstick .top{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(252,250,247,.94);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:0 1px 0 rgba(21,18,43,.06),0 8px 24px rgba(21,18,43,.06);animation:hstickIn .28s ease}
+ body.hstick .top .hdr{position:static!important;left:auto;right:auto;top:auto;margin:0 auto;max-width:none;padding:10px 0!important;background:transparent!important;border:0!important;border-radius:0!important}
+ body.hstick .top .wrap{padding-top:0;padding-bottom:0}
+ body.hstick .hdr .menu a:hover{background:var(--soft)}
+}
+@media (prefers-reduced-motion:reduce){body.hstick .top{animation:none}}
 </style>
 </head>
 <body>
@@ -2385,6 +2395,14 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   if((d>0)!==(acc>0))acc=0;acc+=d;
   if(acc>24){document.body.classList.add("mt-hide");var tp=document.getElementById("mtop");if(tp&&!document.body.classList.contains("catpage")&&!(document.getElementById("mq")||{}).value&&window.mbSearch)mbSearch(false)}else if(acc<-16)document.body.classList.remove("mt-hide")},{passive:true});
  addEventListener("hashchange",function(){document.body.classList.remove("mt-hide");acc=0});
+})();
+
+(function(){var top=document.querySelector('.top');if(!top)return;var sp=document.createElement('div');sp.className='hstick-sp';sp.setAttribute('aria-hidden','true');top.parentNode.insertBefore(sp,top);
+ var mq=window.matchMedia('(min-width:861px)'),on=false;
+ function upd(){var want=mq.matches&&window.scrollY>160;if(want===on)return;on=want;
+  if(on){sp.style.height=(document.body.classList.contains('home')?0:top.offsetHeight)+'px'}else{sp.style.height='0px'}
+  document.body.classList.toggle('hstick',on)}
+ window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);window.addEventListener('hashchange',function(){setTimeout(upd,50)});upd();
 })();
 </script>
 </body>
