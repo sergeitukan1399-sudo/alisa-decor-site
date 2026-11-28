@@ -1765,6 +1765,7 @@ CATS.forEach(function(c,ci){NAMES[c.id].forEach(function(n,i){
    photo:NEWPH[id],badge:HITS.indexOf(id)>-1?"Хит":(NEW.indexOf(id)>-1?"Новинка":"")});
 });});
 [["p-tractor-2","birthday","Композиция из шаров для мальчика","Цифра 2, трактор, большой шар с надписью и 5 шаров",1485,{client:1,wish:1,recolor:1,ph:"img/p-tractor-2-clean2.webp",items:["Набор шаров — 5 шт","Цифра «2» с гелием","Фигура «Трактор»","Большой стеклянный шар с индивидуальной надписью"]}],
+ ["p-raphael-1","birthday","Композиция из шаров на годик для мальчика","Цифра 1 с именем и набор из 7 шаров",650,{client:1,wish:1,recolor:1,wph:"Например: имя ребёнка — «Рафаэль»",items:["Набор шаров — 7 шт","Цифра «1» с индивидуальной надписью"]}],
  ["p-star-1-boy","birthday","Композиция из шаров на годик для мальчика","Цифра 1 на стойке и набор из 8 шаров",565,{client:1,recolor:1,ph:"img/p-star-1-boy-clean.webp",items:["Набор шаров — 8 шт","Цифра «1» на стойке"]}],
  ["p-blue-stars","him","Синие звёзды","Звёзды, сердце и хромированные шары",260],
  ["p-emerald","him","Изумрудный букет","Зелёные, белые шары и шар с конфетти",220],
@@ -1776,7 +1777,7 @@ CATS.forEach(function(c,ci){NAMES[c.id].forEach(function(n,i){
  ["p-one-girl","birthday","Первый годик девочки","Цифра с сердцем + два фонтана из шаров",390],
  ["p-yana-3","birthday","Фотозона с именем и цифрой «3»","Фонтаны, цифра и табличка с именем",590],
  ["p-dreams","newborn","Сладких снов, малыш","Голубые и белые шары с рисунком",210]].forEach(function(x,i){
-  var c=catBy(x[1]),o=x[5]||{};if(o.client&&RCATS.indexOf(x[1])<0)RCATS.push(x[1]);P.push({id:x[0],cat:x[1],catName:c.name,name:x[2],sub:x[3],price:x[4],items:o.items,wish:!!o.wish,recolor:!!o.recolor,tone:c.t,box:false,variant:0,photo:o.ph||"img/"+x[0]+".webp",pop:o.pop||(HITS2.indexOf(x[0])>-1?100-HITS2.indexOf(x[0]):90-i),badge:HITS2.indexOf(x[0])>-1?"Хит":(NEW.indexOf(x[0])>-1?"Новинка":"")});
+  var c=catBy(x[1]),o=x[5]||{};if(o.client&&RCATS.indexOf(x[1])<0)RCATS.push(x[1]);P.push({id:x[0],cat:x[1],catName:c.name,name:x[2],sub:x[3],price:x[4],items:o.items,wish:!!o.wish,wph:o.wph,recolor:!!o.recolor,tone:c.t,box:false,variant:0,photo:o.ph||"img/"+x[0]+".webp",pop:o.pop||(HITS2.indexOf(x[0])>-1?100-HITS2.indexOf(x[0]):90-i),badge:HITS2.indexOf(x[0])>-1?"Хит":(NEW.indexOf(x[0])>-1?"Новинка":"")});
 });
 /* categories with real items from the client: hide generated demo items there */
 P=P.filter(function(p){return !(RCATS.indexOf(p.cat)>-1&&!p.photo)});
@@ -2002,7 +2003,7 @@ function pProduct(id){
   '<form class="pbox" id="pForm" data-id="'+p.id+'" novalidate>'+
    '<button type="button" class="pshare2" data-pshare="'+p.id+'" aria-label="Поделиться"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg></button>'+'<span class="pcat">'+esc(p.catName)+'</span><h1 class="pttl">'+esc(p.name)+'</h1><p class="price">'+lei(p.price)+'</p>'+
    '<div class="popts">'+
-   (wish?'<div class="field"><label for="wish">Надпись и пожелания</label><textarea class="inp" id="wish" maxlength="300" placeholder="'+(p.wish&&WISH_CATS.indexOf(p.cat)<0?'Например: «Маркуше 2 годика!»':'Например: «Анна & Иван, 14.06» или название магазина')+'"></textarea><span class="hint">Менеджер свяжется с вами после заказа и уточнит детали</span></div>':'')+
+   (wish?'<div class="field"><label for="wish">Надпись и пожелания</label><textarea class="inp" id="wish" maxlength="300" placeholder="'+(p.wph?esc(p.wph):p.wish&&WISH_CATS.indexOf(p.cat)<0?'Например: «Маркуше 2 годика!»':'Например: «Анна & Иван, 14.06» или название магазина')+'"></textarea><span class="hint">Менеджер свяжется с вами после заказа и уточнит детали</span></div>':'')+
    '<div class="pdesc"><h2>Описание</h2><div class="pdtext" id="pDesc"><p>'+(p.recolor?'Готовая композиция, как на фото. Можем повторить её в других цветовых сочетаниях — напишите пожелание в комментарии к заказу.':'Готовая композиция — именно такая, как на фото. Есть пожелание — напишите его в комментарии к заказу, и мы уточним, получится ли.')+' Чтобы шары радовали дольше, берегите их от солнца, жары и перепадов температуры.</p>'+
     '<ul class="incl">'+(p.items&&p.items.length?p.items.map(function(t){return '<li>'+esc(t)+'</li>'}).join(''):'<li>Состав композиции <span class="tbd">уточняется</span></li>')+'</ul></div>'+
     '<button type="button" class="pmore" id="pMore" aria-expanded="false" aria-controls="pDesc">Подробнее</button></div>'+
