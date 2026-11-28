@@ -1650,16 +1650,57 @@ a[hidden],[hidden]{display:none!important}
 .fsoc .soc-ig{background:var(--acc)}.fsoc .soc-wa{background:#25D366}.fsoc .soc-vb{background:#7360F2}
 
 .fmap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:stretch;margin-top:40px}
-.fmap-box{position:relative;min-height:260px;border-radius:20px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
-.fmap-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.fmap-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--acc-d);font-size:14px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#fff 0,var(--soft) 70%)}
-.fmap-ph span{color:var(--ink-2)}
+
+
+
+
 .fmap-info{display:flex;flex-direction:column;justify-content:center;gap:8px}
 .fmap-info h4{margin:0}
 .fmap-info p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.5}
 .fmap-addr{font-weight:600;color:var(--ink)!important;font-size:16px!important}
 .fmap-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-@media (max-width:860px){.fmap{grid-template-columns:1fr;gap:18px;margin-top:32px}.fmap-box{min-height:220px}.fmap-btns .btn{flex:1}}
+@media (max-width:860px){.fmap{grid-template-columns:1fr;gap:18px;margin-top:32px}.fmap-btns .btn{flex:1}}
+.xmap-wrap{position:relative;perspective:1000px;align-self:center;padding-bottom:22px}
+.xmap{position:relative;overflow:hidden;width:min(100%,320px);height:150px;border-radius:20px;background:#fff;border:1px solid var(--line);cursor:pointer;user-select:none;-webkit-user-select:none;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:width .45s cubic-bezier(.2,.9,.25,1.15),height .45s cubic-bezier(.2,.9,.25,1.15),transform .25s ease-out,box-shadow .3s;box-shadow:0 10px 30px rgba(90,60,196,.08)}
+.xmap::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(238,232,250,.35),transparent 50%,rgba(238,232,250,.7));pointer-events:none}
+.xmap:hover{box-shadow:0 16px 40px rgba(90,60,196,.14)}
+.xmap:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.xmap.open{width:100%;height:280px}
+.xmap-grid{position:absolute;inset:0;opacity:.06;background-image:linear-gradient(var(--ink) .5px,transparent .5px),linear-gradient(90deg,var(--ink) .5px,transparent .5px);background-size:20px 20px;transition:opacity .3s}
+.xmap.open .xmap-grid{opacity:0}
+.xmap-city{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s .1s}
+.xmap.open .xmap-city{opacity:1}
+.xmap-bg{position:absolute;inset:0;background:#F1EDF8}
+.xmap-roads{position:absolute;inset:0;width:100%;height:100%}
+.xmap-roads line{stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset .8s ease}
+.xmap.open .xmap-roads line{stroke-dashoffset:0}
+.xmap-roads .r1{stroke:rgba(42,35,80,.22);stroke-width:4}.xmap-roads .r2{stroke:rgba(42,35,80,.17);stroke-width:3;transition-delay:.3s}.xmap-roads .r3{stroke:rgba(42,35,80,.09);stroke-width:1.5;transition-delay:.5s}
+.xmap-b i{position:absolute;border-radius:3px;background:rgba(107,75,216,.16);border:1px solid rgba(107,75,216,.14);opacity:0;transform:scale(.8);transition:opacity .4s,transform .4s;transition-delay:var(--d)}
+.xmap.open .xmap-b i{opacity:1;transform:none}
+.xmap-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-70%) scale(0);filter:drop-shadow(0 0 10px rgba(107,75,216,.5));transition:transform .45s cubic-bezier(.3,1.6,.5,1) .3s}
+.xmap.open .xmap-pin{transform:translate(-50%,-50%) scale(1)}
+.xmap-fade{position:absolute;inset:0;background:linear-gradient(to top,#fff 0,transparent 55%);opacity:.75}
+.xmap-c{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px}
+.xmap-top{display:flex;justify-content:space-between;align-items:flex-start}
+.xmap-ico{color:var(--acc);filter:drop-shadow(0 0 4px rgba(107,75,216,.3));transition:opacity .3s,filter .3s}
+.xmap:hover .xmap-ico{filter:drop-shadow(0 0 8px rgba(107,75,216,.6))}
+.xmap.open .xmap-ico{opacity:0}
+.xmap-st{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:rgba(21,18,43,.05);transition:transform .2s,background .2s}
+.xmap:hover .xmap-st{transform:scale(1.05);background:rgba(21,18,43,.08)}
+.xmap-st i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.xmap-st.on i{background:#2FB86B;box-shadow:0 0 0 3px rgba(47,184,107,.18)}
+.xmap-st b{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.xmap-bot h3{margin:0;font-size:15px;font-weight:600;color:var(--ink);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.xmap:hover .xmap-bot h3{transform:translateX(4px)}
+.xmap-sub{margin:4px 0 0;font-size:12px;color:var(--muted);max-height:0;opacity:0;overflow:hidden;transition:max-height .25s,opacity .25s}
+.xmap.open .xmap-sub{max-height:20px;opacity:1}
+.xmap-ul{height:1px;margin-top:6px;background:linear-gradient(90deg,rgba(107,75,216,.55),rgba(107,75,216,.25),transparent);transform-origin:0 50%;transform:scaleX(.3);transition:transform .4s ease-out}
+.xmap:hover .xmap-ul,.xmap.open .xmap-ul{transform:scaleX(1)}
+.xmap-hint{position:absolute;left:min(50%,160px);bottom:0;transform:translate(-50%,4px);margin:0;font-size:11px;color:var(--muted);white-space:nowrap;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.xmap-wrap:hover .xmap-hint{opacity:1;transform:translate(-50%,0)}
+.xmap-wrap.isopen .xmap-hint{opacity:0}
+@media (max-width:860px){.xmap{width:100%}.xmap-hint{display:none}.xmap-wrap{padding-bottom:0}}
+@media (prefers-reduced-motion:reduce){.xmap,.xmap *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1724,14 +1765,32 @@ a[hidden],[hidden]{display:none!important}
     </div>
   </div>
   <div class="fmap" id="pickup">
-    <div class="fmap-box" id="fmapBox">
-      <div class="fmap-ph" id="fmapPh">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-        <span>г. Комрат, ул. Ленина, 143</span>
-        <button type="button" class="btn line" id="fmapShow">Показать карту</button>
+    <div class="xmap-wrap">
+      <div class="xmap" id="xmap" role="button" tabindex="0" aria-expanded="false" aria-label="Точка самовывоза: г. Комрат, ул. Ленина, 143. Нажмите, чтобы развернуть карту">
+        <div class="xmap-grid"></div>
+        <div class="xmap-city" aria-hidden="true">
+          <div class="xmap-bg"></div>
+          <svg class="xmap-roads" preserveAspectRatio="none"><line class="r1" x1="0%" y1="35%" x2="100%" y2="35%"/><line class="r1" x1="0%" y1="65%" x2="100%" y2="65%"/><line class="r2" x1="30%" y1="0%" x2="30%" y2="100%"/><line class="r2" x1="70%" y1="0%" x2="70%" y2="100%"/><line class="r3" x1="0%" y1="20%" x2="100%" y2="20%"/><line class="r3" x1="0%" y1="50%" x2="100%" y2="50%"/><line class="r3" x1="0%" y1="80%" x2="100%" y2="80%"/><line class="r3" x1="15%" y1="0%" x2="15%" y2="100%"/><line class="r3" x1="45%" y1="0%" x2="45%" y2="100%"/><line class="r3" x1="55%" y1="0%" x2="55%" y2="100%"/><line class="r3" x1="85%" y1="0%" x2="85%" y2="100%"/></svg>
+          <div class="xmap-b"><i style="top:40%;left:10%;width:15%;height:20%;--d:.5s"></i><i style="top:15%;left:35%;width:12%;height:15%;--d:.6s"></i><i style="top:70%;left:75%;width:18%;height:18%;--d:.7s"></i><i style="top:20%;left:80%;width:10%;height:25%;--d:.55s"></i><i style="top:55%;left:5%;width:8%;height:12%;--d:.65s"></i><i style="top:8%;left:75%;width:14%;height:10%;--d:.75s"></i></div>
+          <svg class="xmap-pin" width="34" height="34" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#6B4BD8"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg>
+          <div class="xmap-fade"></div>
+        </div>
+        <div class="xmap-c">
+          <div class="xmap-top">
+            <svg class="xmap-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+            <span class="xmap-st"><i></i><b id="xmapSt">Самовывоз</b></span>
+          </div>
+          <div class="xmap-bot">
+            <h3>г. Комрат, ул. Ленина, 143</h3>
+            <p class="xmap-sub">Ежедневно 9:00–19:00</p>
+            <div class="xmap-ul"></div>
+          </div>
+        </div>
       </div>
+      <p class="xmap-hint">Нажмите, чтобы развернуть</p>
     </div>
-    <div class="fmap-info">
+    
+<div class="fmap-info">
       <h4>Самовывоз</h4>
       <p class="fmap-addr">г. Комрат, ул. Ленина, 143</p>
       <p>Ежедневно 9:00–19:00. Заберите заказ в удобное время — мы подготовим его к вашему приходу.</p>
@@ -2442,11 +2501,12 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
  window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);window.addEventListener('hashchange',function(){setTimeout(upd,50)});upd();
 })();
 
-(function(){var box=document.getElementById('fmapBox'),btn=document.getElementById('fmapShow');if(!box)return;
- function show(){if(box.querySelector('iframe'))return;var f=document.createElement('iframe');f.title='Карта: г. Комрат, ул. Ленина, 143';f.loading='lazy';f.referrerPolicy='no-referrer-when-downgrade';f.src='https://www.google.com/maps?q=%D0%9A%D0%BE%D0%BC%D1%80%D0%B0%D1%82%2C%20%D1%83%D0%BB.%20%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0%20143%2C%20%D0%9C%D0%BE%D0%BB%D0%B4%D0%BE%D0%B2%D0%B0&z=16&output=embed';box.appendChild(f);var ph=document.getElementById('fmapPh');if(ph)ph.remove()}
- if(btn)btn.addEventListener('click',show);
- var ck=null;try{ck=JSON.parse(localStorage.getItem('alisa-cookie'))}catch(e){}if(ck==='all'){if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){show();io.disconnect()}},{rootMargin:'300px'});io.observe(box)}else show()}
- document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ck="all"]');if(t)setTimeout(function(){var r=box.getBoundingClientRect();if(r.top<innerHeight+300)show()},50)});
+(function(){var m=document.getElementById('xmap');if(!m)return;var w=m.parentNode,fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+ function tog(){var o=m.classList.toggle('open');w.classList.toggle('isopen',o);m.setAttribute('aria-expanded',o)}
+ m.addEventListener('click',tog);m.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
+ if(fine){m.addEventListener('mousemove',function(e){var r=m.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;x=Math.max(-50,Math.min(50,x));y=Math.max(-50,Math.min(50,y));m.style.setProperty('--rx',(-y*8/50).toFixed(2)+'deg');m.style.setProperty('--ry',(x*8/50).toFixed(2)+'deg')});
+  m.addEventListener('mouseleave',function(){m.style.setProperty('--rx','0deg');m.style.setProperty('--ry','0deg')})}
+ try{var hh=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Chisinau',hour:'2-digit',hour12:false}).format(new Date());var st=document.getElementById('xmapSt'),on=hh>=9&&hh<19;st.textContent=on?'Открыто':'Закрыто';st.parentNode.classList.toggle('on',on)}catch(e){}
 })();
 </script>
 </body>
