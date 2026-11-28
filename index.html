@@ -1931,7 +1931,7 @@ var CICO={
  bubble:'<circle cx="12" cy="8.5" r="6"/><path d="M9.2 6.6a3 3 0 0 1 1.9-1.8"/><circle cx="10.6" cy="10" r="1.1"/><circle cx="13.8" cy="8.2" r="1.3"/><path d="M12 14.5v2"/><path d="M6.5 16.5h11l-1 4.5h-9z"/>',
  box:'<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'
 };
-var CAT3D={boy:"catph",girl:"catph",newborn:"catph",opening:"catph",welcome:"catph",birthday:"catph",wedding:"catph",jubilee:"catph",facade:"catph",christening:"catph",box:"catph",bubble:"catph",him:"catph",her:"catph",gender:"catph"};
+var CAT3D={boy:"catph2",girl:"catph",newborn:"catph",opening:"catph",welcome:"catph",birthday:"catph",wedding:"catph",jubilee:"catph",facade:"catph",christening:"catph",box:"catph",bubble:"catph",him:"catph",her:"catph",gender:"catph"};
 function catTile(c){
   var im=CAT3D[c.id]?'<img src="img/'+CAT3D[c.id]+'-'+c.id+'.webp" alt="" loading="lazy" width="480" height="480">':'<span class="kico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(CICO[c.id]||CICO.box)+'</svg></span>';
   return '<a class="ktile" href="#catalog/'+c.id+'"><span class="kimg">'+im+'</span><span class="kname">'+esc(c.name)+'</span></a>';
