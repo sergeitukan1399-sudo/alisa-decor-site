@@ -1802,7 +1802,13 @@ var KEEP_CATS=["her","him","christening"];
 CATS=CATS.filter(function(c){return KEEP_CATS.indexOf(c.id)>-1||P.some(function(p){return inC(p,c.id)})});
 var HAS_HITS=P.some(function(p){return p.badge==="Хит"});
 var WISH_CATS=["wedding","welcome","facade"];
-var REVIEWS=[]; /* real reviews will be added later */
+var REVIEWS=[
+ {tag:"День рождения",h:"Дочка была в восторге",ph:"img/v2-sofia.webp",t:"Заказывали шары на день рождения дочери. Цвета идеально сочетались, а шары ещё долго радовали нас дома."},
+ {tag:"Для неё",h:"Именно то, что хотелось",ph:"img/v2-him-her.webp",t:"Заказывал букет жене на годовщину. Яркий, нарядный и именно в тех цветах, что она любит. Спасибо за красоту!"},
+ {tag:"Выписка",h:"Столько эмоций и фото на память",ph:"img/p-dreams.webp",t:"Хотелось красиво встретить жену и малыша из роддома. Выбрали композицию — получилось просто замечательно."},
+ {tag:"Юбилей",h:"Мама была приятно удивлена",ph:"img/p-70-rose.webp",t:"Заказывали композицию маме на юбилей. Всё выглядело очень стильно, подарок получился по-настоящему запоминающимся."},
+ {tag:"Первый день рождения",h:"Самые красивые фото года",ph:"img/v2-raphael.webp",t:"Композиция на годик сына превзошла ожидания: гости фотографировались весь вечер, а мы — счастливые родители."}
+];
 var FAQ=[
  ["Как оформить заказ?","Выберите понравившуюся композицию в каталоге, добавьте её в корзину и заполните данные для заказа. Всё просто!"],
  ["Когда можно забрать заказ?","Наборы готовые, поэтому забрать их или заказать доставку можно в любой удобный день. Время согласуем, когда менеджер подтвердит заказ."],
@@ -1961,7 +1967,7 @@ function pHome(){
   (REVIEWS.length?'<section class="sec rvsec" id="reviews" aria-labelledby="revT"><div class="rvband"><h2 class="rvh" id="revT">Настоящие праздники.<br><span class="acc-word">Настоящие эмоции.</span></h2>'+
    '<div class="rvstage" id="rvStage" aria-roledescription="карусель" aria-label="Отзывы покупателей">'+REVIEWS.map(function(r,i){return '<figure class="rv" data-rv="'+i+'" aria-label="Отзыв '+(i+1)+' из '+REVIEWS.length+'"><div class="rvtxt"><div><span class="rvq"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18v-5c0-4 2-7 6-8l1 2c-2 1-3 2.5-3 4h3v7zm9 0v-5c0-4 2-7 6-8l1 2c-2 1-3 2.5-3 4h3v7z"/></svg></span><p class="rvhead">'+esc(r.h)+'</p></div><blockquote><p>«'+esc(r.t)+'»</p></blockquote><figcaption><span class="rvchip">'+esc(r.tag)+'</span><span class="rvchip demo">демо-отзыв</span></figcaption></div><div class="rvph"><img src="'+r.ph+'" alt="Композиция: '+esc(r.tag)+'" loading="lazy"></div></figure>'}).join('')+'</div>'+
    '<div class="rvnav"><button class="rvarr" id="rvPrev" aria-label="Предыдущий отзыв"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div class="rvdots" role="tablist" aria-label="Выбор отзыва">'+REVIEWS.map(function(r,i){return '<button role="tab" data-rvdot="'+i+'" aria-label="Отзыв '+(i+1)+'"></button>'}).join('')+'</div><button class="rvarr" id="rvNext" aria-label="Следующий отзыв"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>'+
-   '</div></section>':'')+
+   '<p class="rvnote">Демо-отзывы — заменим настоящими из Instagram</p></div></section>':'')+
 
   '<section class="sec" id="faq" aria-labelledby="faqT"><div class="faq faq2"><div class="faq-aside"><div><h2 class="fqh" id="faqT">Часто задаваемые вопросы</h2></div>'+
    '<div class="fqask"><b>Остался вопрос?</b><p>Напишите нам — мы быстро ответим и поможем с выбором.</p><button class="fqbtn" data-contact>Написать нам</button></div></div>'+
