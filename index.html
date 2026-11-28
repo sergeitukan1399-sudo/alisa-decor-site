@@ -1800,7 +1800,7 @@ var EXTRA_CATS={"p-him-her":["him","her"],"p-sofia-9":["girl","her"],"p-tractor-
 P.forEach(function(p){p.cats=[p.cat].concat(EXTRA_CATS[p.id]||[])});
 function inC(p,id){return id==="all"||p.cats.indexOf(id)>-1}
 /* categories shown even before real compositions arrive */
-var KEEP_CATS=["boy","girl","her","him","christening"];
+var KEEP_CATS=["jubilee","boy","girl","her","him","christening"];
 CATS=CATS.filter(function(c){return KEEP_CATS.indexOf(c.id)>-1||P.some(function(p){return inC(p,c.id)})});
 var HAS_HITS=P.some(function(p){return p.badge==="Хит"});
 var WISH_CATS=["wedding","welcome","facade"];
