@@ -1649,7 +1649,7 @@ a[hidden],[hidden]{display:none!important}
 .fsoc .soc:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .fsoc .soc-ig{background:var(--acc)}.fsoc .soc-wa{background:#25D366}.fsoc .soc-vb{background:#7360F2}
 
-.fmap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:stretch;margin-top:40px}
+.fmap{display:block;margin-top:40px}
 
 
 
@@ -1665,7 +1665,7 @@ a[hidden],[hidden]{display:none!important}
 .xmap::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(238,232,250,.35),transparent 50%,rgba(238,232,250,.7));pointer-events:none}
 .xmap:hover{box-shadow:0 16px 40px rgba(90,60,196,.14)}
 .xmap:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.xmap.open{width:100%;height:280px}
+.xmap.open{width:min(100%,640px);height:300px}
 .xmap-grid{position:absolute;inset:0;opacity:.06;background-image:linear-gradient(var(--ink) .5px,transparent .5px),linear-gradient(90deg,var(--ink) .5px,transparent .5px);background-size:20px 20px;transition:opacity .3s}
 .xmap.open .xmap-grid{opacity:0}
 .xmap-city{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s .1s}
@@ -1797,14 +1797,7 @@ a[hidden],[hidden]{display:none!important}
       <p class="xmap-hint">Нажмите, чтобы развернуть</p>
     </div>
     
-<div class="fmap-info">
-      <h4>Самовывоз</h4>
-      <p class="fmap-addr">г. Комрат, ул. Ленина, 143</p>
-      <p>Ежедневно 9:00–19:00. Заберите заказ в удобное время — мы подготовим его к вашему приходу.</p>
-      <div class="fmap-btns">
-        <a class="btn line" href="https://waze.com/ul?q=%D0%9A%D0%BE%D0%BC%D1%80%D0%B0%D1%82%2C%20%D1%83%D0%BB.%20%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0%20143%2C%20%D0%9C%D0%BE%D0%BB%D0%B4%D0%BE%D0%B2%D0%B0&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>
-      </div>
-    </div>
+
   </div>
   <div class="fbottom"><span>© <span id="yr"></span> Alisa Decor &amp; Balloons. Все права защищены.</span><span><a href="#privacy">Политика конфиденциальности</a> · <a href="#privacy/terms">Условия покупки</a> · <a href="#" data-cookie-open>Настройки cookie</a></span></div>
 </div></footer>
