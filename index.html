@@ -1790,9 +1790,16 @@ CATS.forEach(function(c,ci){NAMES[c.id].forEach(function(n,i){
 /* categories with real items from the client: hide generated demo items there */
 /* only real compositions from the client; demo and old placeholder items removed */
 P=P.filter(function(p){return p.client});
-NEW=P.slice(0,4).map(function(p){return p.id});HITS2=[];
-P.forEach(function(p){p.badge=NEW.indexOf(p.id)>-1?"Новинка":""});
-CATS=CATS.filter(function(c){return P.some(function(p){return p.cat===c.id})});
+HITS2=["p-tractor-2","p-paw-box","p-yellow-tractor","p-safari"];
+NEW=["p-sofia-9","p-him-her","p-olive-3","p-raphael-1"].filter(function(id){return P.some(function(p){return p.id===id})});
+P.forEach(function(p){var h=HITS2.indexOf(p.id);p.badge=h>-1?"Хит":(NEW.indexOf(p.id)>-1?"Новинка":"");if(h>-1)p.pop=100-h});
+/* extra categories a composition also belongs to */
+var EXTRA_CATS={"p-him-her":["him","her"],"p-sofia-9":["her"]};
+P.forEach(function(p){p.cats=[p.cat].concat(EXTRA_CATS[p.id]||[])});
+function inC(p,id){return id==="all"||p.cats.indexOf(id)>-1}
+/* categories shown even before real compositions arrive */
+var KEEP_CATS=["her","him","christening"];
+CATS=CATS.filter(function(c){return KEEP_CATS.indexOf(c.id)>-1||P.some(function(p){return inC(p,c.id)})});
 var HAS_HITS=P.some(function(p){return p.badge==="Хит"});
 var WISH_CATS=["wedding","welcome","facade"];
 var REVIEWS=[]; /* real reviews will be added later */
@@ -1962,14 +1969,14 @@ function pHome(){
   '</div>';
 }
 function catList(){
-  var list=P.filter(function(p){return (view.cat==="all"||p.cat===view.cat)&&(!view.q||(p.name+" "+p.catName).toLowerCase().indexOf(view.q.toLowerCase())>-1)&&(function(b){return p.price>=b[2]&&p.price<b[3]})(budgetOf(view.budget))&&p.price>=(view.pmin||0)&&(!view.pmax||p.price<=view.pmax)});
+  var list=P.filter(function(p){return inC(p,view.cat)&&(!view.q||(p.name+" "+p.catName).toLowerCase().indexOf(view.q.toLowerCase())>-1)&&(function(b){return p.price>=b[2]&&p.price<b[3]})(budgetOf(view.budget))&&p.price>=(view.pmin||0)&&(!view.pmax||p.price<=view.pmax)});
   list.sort(function(a,b){if(view.sort==="new"||view.sort==="hits"){var bd=view.sort==="new"?"Новинка":"Хит",na=a.badge===bd?1:0,nb=b.badge===bd?1:0;if(na!==nb)return nb-na}return view.sort==="asc"?a.price-b.price:view.sort==="desc"?b.price-a.price:b.pop-a.pop});
   return list}
 function catRes(list){return '<p class="hint" style="margin-bottom:14px">'+list.length+' '+plural(list.length,["композиция","композиции","композиций"])+(view.q?' · <a href="#catalog" data-clear-q>сбросить поиск</a>':'')+(priceLabel()?' · <button class="bchip" data-clear-price>Цена: '+priceLabel()+' ×</button>':'')+'</p>'+
-   (list.length?'<div class="pgrid">'+list.map(card).join('')+'</div>':'<div class="empty"><h3>Ничего не нашлось</h3><p class="sub" style="margin-top:8px">Попробуйте другой запрос или выберите повод</p>'+(priceLabel()?'<button class="btn" data-clear-price style="margin-top:18px">Сбросить цену</button>':'<a class="btn" href="#catalog" data-clear-q style="margin-top:18px">Весь каталог</a>')+'</div>')}
+   (list.length?'<div class="pgrid">'+list.map(card).join('')+'</div>':(!view.q&&view.cat!=="all"&&!P.some(function(p){return inC(p,view.cat)}))?'<div class="empty"><h3>Скоро здесь появятся композиции</h3><p class="sub" style="margin-top:8px">Мы готовим наборы для этого повода. Напишите нам — соберём композицию на заказ.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn" data-contact>Написать нам</button><a class="btn line" href="#catalog">Весь каталог</a></div></div>':'<div class="empty"><h3>Ничего не нашлось</h3><p class="sub" style="margin-top:8px">Попробуйте другой запрос или выберите повод</p>'+(priceLabel()?'<button class="btn" data-clear-price style="margin-top:18px">Сбросить цену</button>':'<a class="btn" href="#catalog" data-clear-q style="margin-top:18px">Весь каталог</a>')+'</div>')}
 function pCatalog(){
   var list=catList();
-  var inCat=P.filter(function(p){return view.cat==="all"||p.cat===view.cat}),lo=Math.min.apply(null,inCat.map(function(p){return p.price})),hi=Math.max.apply(null,inCat.map(function(p){return p.price})),loB=0,hiB=10000;
+  var inCat=P.filter(function(p){return inC(p,view.cat)}),lo=Math.min.apply(null,inCat.map(function(p){return p.price})),hi=Math.max.apply(null,inCat.map(function(p){return p.price})),loB=0,hiB=10000;if(!inCat.length){lo=0;hi=0}
   var c=catBy(view.cat);
   return '<div class="wrap"><nav class="crumbs" aria-label="Хлебные крошки"><a href="#home">Главная</a> / '+(c?'<a href="#catalog">Каталог</a> / '+esc(c.name):'Каталог')+'</nav>'+
    '<h1 class="h2" style="margin-top:6px">'+(c?esc(c.name):'Каталог')+'</h1>'+(view.q?'<p class="sub" style="margin-top:6px">Поиск: «'+esc(view.q)+'»</p>':'')+
@@ -2323,7 +2330,7 @@ function fSync(src,id){var fp=$("#fPanel"),lo=+fp.dataset.lo,hi=+fp.dataset.hi,r
   if(src==="r"){var a=+rA.value,z=+rZ.value;if(a>z){if(id==="rMin"){a=z;rA.value=z}else{z=a;rZ.value=a}}$("#fMin").value=a;$("#fMax").value=z}
   else{var a2=+$("#fMin").value||lo,z2=+$("#fMax").value||hi;rA.value=Math.min(Math.max(a2,lo),hi);rZ.value=Math.min(Math.max(z2,lo),hi)}
   var span=(hi-lo)||1,l=(+rA.value-lo)/span*100,r=(+rZ.value-lo)/span*100;$("#dFill").style.left=Math.min(l,r)+"%";$("#dFill").style.right=(100-Math.max(l,r))+"%";
-  var v=fVals(),n=P.filter(function(p){return (view.cat==="all"||p.cat===view.cat)&&(!view.q||(p.name+" "+p.catName).toLowerCase().indexOf(view.q.toLowerCase())>-1)&&p.price>=v[0]&&(!v[1]||p.price<=v[1])}).length;
+  var v=fVals(),n=P.filter(function(p){return inC(p,view.cat)&&(!view.q||(p.name+" "+p.catName).toLowerCase().indexOf(view.q.toLowerCase())>-1)&&p.price>=v[0]&&(!v[1]||p.price<=v[1])}).length;
   var ap=$("#fApply");ap.textContent=n?"Показать "+n+" "+plural(n,["композицию","композиции","композиций"]):"Ничего не найдено";ap.disabled=!n;
   $$("#fPanel [data-fq]").forEach(function(b){var q=b.getAttribute("data-fq").split("|");b.classList.toggle("on",+q[0]===v[0]&&+q[1]===v[1])})}
 function fOpen(on){var fp=$("#fPanel");if(!fp)return;fp.classList.toggle("hidden",!on);$("#fBack").classList.toggle("hidden",!on);$("#fBtn").setAttribute("aria-expanded",on);document.body.classList.toggle("fopen",on);
