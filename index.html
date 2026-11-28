@@ -1785,6 +1785,7 @@ CATS.forEach(function(c,ci){NAMES[c.id].forEach(function(n,i){
 });});
 [["p-tractor-2","birthday","Композиция из шаров для мальчика","Цифра 2, трактор, большой шар с надписью и 5 шаров",1485,{client:1,wish:1,recolor:1,ph:"img/v4-tractor.webp",items:["Набор шаров — 5 шт","Цифра «2» с гелием","Фигура «Трактор»","Большой стеклянный шар с индивидуальной надписью"]}],
  ["p-safari-2","birthday","Набор зверят с цифрой «2»","Цифра 2, пять фигур зверят и 3 шара",1780,{client:1,ph:"img/v4-safari-2.webp",items:["Цифра «2»","Фигура «Львёнок»","Фигура «Мишка»","Фигура «Зебра»","Фигура «Жирафик»","Фигура «Обезьянка»","Набор шаров — 3 шт"]}],
+ ["p-pink-her","birthday","Композиция из шаров для неё","Большой шар с надписью и 10 розовых шаров",1160,{client:1,wish:1,recolor:1,ph:"img/v4-pink-her.webp",wph:"Например: «С Днём Рождения, София!»",items:["Набор шаров — 10 шт","Большой стеклянный шар с надписью"]}],
  ["p-sofia-9","birthday","Композиция из шаров для неё","Цифра 9, большой шар с надписью и 10 шаров",1420,{client:1,wish:1,recolor:1,wph:"Например: «С Днём Рождения, София!»",ph:"img/v4-sofia.webp",items:["Набор шаров — 10 шт","Большой стеклянный шар с надписью","Цифра «9» цвета розовое золото"]}],
  ["p-him-her","birthday","Композиция из шаров для него и для неё","Большой шар с надписью, бабл с блёстками и 6 шаров",1410,{client:1,wish:1,recolor:1,wph:"Например: «С днём рождения, любимый!»",ph:"img/v4-him-her.webp",items:["Набор шаров — 6 шт","Шар Bubbles с блёстками","Большой стеклянный шар с надписью"]}],
  ["p-safari","birthday","Набор зверят","Фигуры льва, зебры и жирафа и 10 шаров",1220,{client:1,ph:"img/v4-safari.webp",items:["Набор шаров — 10 шт","Фигура «Львёнок»","Фигура «Зебра»","Фигура «Жирафик»"]}],
@@ -1812,7 +1813,7 @@ HITS2=["p-tractor-2","p-paw-box","p-yellow-tractor","p-safari"];
 NEW=["p-sofia-9","p-him-her","p-olive-3","p-raphael-1"].filter(function(id){return P.some(function(p){return p.id===id})});
 P.forEach(function(p){var h=HITS2.indexOf(p.id);p.badge=h>-1?"Хит":(NEW.indexOf(p.id)>-1?"Новинка":"");if(h>-1)p.pop=100-h});
 /* extra categories a composition also belongs to */
-var EXTRA_CATS={"p-him-her":["him","her"],"p-sofia-9":["girl","her"],"p-tractor-2":["boy"],"p-yellow-tractor":["boy"],"p-paw-box":["boy"],"p-safari":["boy"],"p-olive-3":["boy"],"p-raphael-1":["boy"],"p-star-1-boy":["boy"],"p-safari-2":["boy","girl"]};
+var EXTRA_CATS={"p-him-her":["him","her"],"p-sofia-9":["girl","her"],"p-tractor-2":["boy"],"p-yellow-tractor":["boy"],"p-paw-box":["boy"],"p-safari":["boy"],"p-olive-3":["boy"],"p-raphael-1":["boy"],"p-star-1-boy":["boy"],"p-safari-2":["boy","girl"],"p-pink-her":["her","girl"]};
 P.forEach(function(p){p.cats=[p.cat].concat(EXTRA_CATS[p.id]||[])});
 function inC(p,id){return id==="all"||p.cats.indexOf(id)>-1}
 /* categories shown even before real compositions arrive */
