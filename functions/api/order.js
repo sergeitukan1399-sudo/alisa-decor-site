@@ -25,6 +25,14 @@ export async function onRequest({ request, env }) {
   let o; try { o = await request.json(); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || o.website) return json({ ok: false }, 400);
   const name = cut(o.name, 80).trim(), phone = cut(o.phone, 40).trim();
+  if (o.type === 'message') {
+    const text = cut(o.text, 1000).trim();
+    if (!name || phone.replace(/\D/g, '').length < 6 || !text) return json({ ok: false, error: 'invalid' }, 400);
+    const when = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Chisinau', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const m = ['✉️ <b>Сообщение со страницы «Контакты»</b>', esc(when), '', `👤 ${esc(name)}`, `📞 ${esc(phone.replace(/[^\d+]/g, ''))}`, '', `💬 «${esc(text)}»`].join('\n');
+    const r = await tg('sendMessage', { chat_id: chat, text: m, parse_mode: 'HTML', disable_web_page_preview: true });
+    return r.ok ? json({ ok: true }) : json({ ok: false, error: 'telegram: ' + r.description }, 502);
+  }
   const items = Array.isArray(o.items) ? o.items.slice(0, 30) : [];
   if (!name || phone.replace(/\D/g, '').length < 6 || !items.length) return json({ ok: false, error: 'invalid' }, 400);
 
