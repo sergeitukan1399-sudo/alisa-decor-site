@@ -452,13 +452,13 @@ function vProduct(id){
   sheet(isNew?"Новая композиция":"Композиция",'<p class="load">Загружаем…</p>');go2(null)}
 function pForm(p,isNew){
   var catOpts=Object.keys(CATN).map(function(k){return '<option value="'+k+'"'+(p.cat===k?" selected":"")+'>'+esc(CATN[k])+'</option>'}).join("");
-  var img=null,blob=null,mode="contain",pos=50,zoom=100;
+  var img=null,orig=null,cut=false,blob=null,mode="contain",pos=50,zoom=100;
   $("#ov .sh h2").textContent=isNew?"Новая композиция":p.name;
   $("#ov .sb").innerHTML=
    '<div class="card"><h4>Фото</h4><div class="phedit"><div class="phbox" id="phb">'+(p.photo?'<img src="'+esc(phSrc(p.photo))+'" alt="">':'Фото пока нет')+'</div>'+
     '<div><input type="file" id="pfile" accept="image/*" class="hidden"><button type="button" class="btn soft" id="ppick">'+(p.photo?'Заменить фото':'Выбрать фото')+'</button>'+
     '<p style="font-size:13px;color:var(--muted);margin-top:8px">Лучше вертикальное фото на однотонном фоне. Карточка на сайте почти квадратная, как в превью.</p>'+
-    '<div id="padj" class="hidden" style="margin-top:12px"><div class="opts" style="margin-bottom:10px"><label class="opt"><input type="radio" name="pm" value="contain" checked><span>Целиком, серый фон</span></label><label class="opt"><input type="radio" name="pm" value="cover"><span>Заполнить карточку</span></label></div>'+
+    '<div id="pbg" class="hidden" style="margin-top:12px"><button type="button" class="btn sm" id="prm">Убрать фон, как в каталоге</button> <button type="button" class="btn sm line hidden" id="pundo">Вернуть исходный фон</button><p id="pbgs" style="font-size:13px;color:var(--muted);margin-top:6px" role="status"></p></div><div id="padj" class="hidden" style="margin-top:12px"><div class="opts" style="margin-bottom:10px"><label class="opt"><input type="radio" name="pm" value="contain" checked><span>Целиком, серый фон</span></label><label class="opt"><input type="radio" name="pm" value="cover"><span>Заполнить карточку</span></label></div>'+
     '<div class="f"><label for="ppos">Сдвиг кадра</label><input class="range" type="range" id="ppos" min="0" max="100" value="50"></div><div class="f"><label for="pzoom">Масштаб</label><input class="range" type="range" id="pzoom" min="100" max="200" value="100"></div></div></div></div></div>'+
    '<div class="card"><h4>Описание</h4><div class="f"><label for="pn">Название</label><input class="inp" id="pn" value="'+esc(p.name)+'" placeholder="Например: Коробка-сюрприз «Щенячий патруль»"></div>'+
     '<div class="grid2" style="margin-top:12px"><div class="f"><label for="pp">Цена, лей</label><input class="inp" id="pp" type="number" min="0" inputmode="numeric" value="'+esc(p.price)+'"></div><div class="f"><label for="pc">Категория</label><select class="inp" id="pc">'+catOpts+'</select></div></div>'+
@@ -478,18 +478,25 @@ function pForm(p,isNew){
     var d=x.getImageData(0,0,w,h).data,r=0,g=0,b=0,n=0,add=function(i){r+=d[i];g+=d[i+1];b+=d[i+2];n++};
     for(var j=0;j<Math.round(h*.6);j++){add((j*w)*4);add((j*w+1)*4);add((j*w+w-1)*4);add((j*w+w-2)*4)}
     edgeC="rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")";return edgeC}
-  function render(){if(!img)return;var W=910,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle=mode==="contain"?edge(img):"#CBCBCE";x.fillRect(0,0,W,H);
-    var iw=img.naturalWidth,ih=img.naturalHeight,z=zoom/100,sc=(mode==="cover"?Math.max(W/iw,H/ih):Math.min(W*.92/iw,H*.94/ih))*z,dw=iw*sc,dh=ih*sc;
+  function render(){if(!img)return;var W=910,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle=cut?"#CBCBCE":(mode==="contain"?edge(img):"#CBCBCE");x.fillRect(0,0,W,H);
+    var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,z=zoom/100,sc=(mode==="cover"?Math.max(W/iw,H/ih):Math.min(W*.92/iw,H*.94/ih))*z,dw=iw*sc,dh=ih*sc;
     var dx=(W-dw)/2,dy=(H-dh)*(pos/100);x.imageSmoothingQuality="high";
-    if(mode==="contain"){var t=document.createElement("canvas");t.width=Math.round(dw);t.height=Math.round(dh);var tx=t.getContext("2d");tx.imageSmoothingQuality="high";tx.drawImage(img,0,0,t.width,t.height);tx.globalCompositeOperation="destination-in";
+    if(cut){var sh=x.createRadialGradient(0,0,0,0,0,1);sh.addColorStop(0,"rgba(40,36,60,.28)");sh.addColorStop(1,"rgba(40,36,60,0)");x.save();x.translate(dx+dw/2,dy+dh-4);x.scale(dw*.42,22);x.fillStyle=sh;x.beginPath();x.arc(0,0,1,0,Math.PI*2);x.fill();x.restore();x.drawImage(img,dx,dy,dw,dh)}
+    else if(mode==="contain"){var t=document.createElement("canvas");t.width=Math.round(dw);t.height=Math.round(dh);var tx=t.getContext("2d");tx.imageSmoothingQuality="high";tx.drawImage(img,0,0,t.width,t.height);tx.globalCompositeOperation="destination-in";
       var fx=Math.round(t.width*.07),fy=Math.round(t.height*.05),gx=tx.createLinearGradient(0,0,t.width,0);gx.addColorStop(0,"rgba(0,0,0,0)");gx.addColorStop(fx/t.width,"#000");gx.addColorStop(1-fx/t.width,"#000");gx.addColorStop(1,"rgba(0,0,0,0)");tx.fillStyle=gx;tx.fillRect(0,0,t.width,t.height);
       var gy=tx.createLinearGradient(0,0,0,t.height);gy.addColorStop(0,"rgba(0,0,0,0)");gy.addColorStop(fy/t.height,"#000");gy.addColorStop(1-fy/t.height,"#000");gy.addColorStop(1,"rgba(0,0,0,0)");tx.fillStyle=gy;tx.fillRect(0,0,t.width,t.height);
       x.drawImage(t,dx,dy)}else x.drawImage(img,dx,dy,dw,dh);
     $("#phb").innerHTML="";$("#phb").appendChild(c);
     c.toBlob(function(b){if(b&&b.type==="image/webp"){blob=b}else c.toBlob(function(b2){blob=b2},"image/jpeg",.88)},"image/webp",.86)}
   $("#pfile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();
-    im.onload=function(){img=im;edgeC=null;$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
+    im.onload=function(){img=im;orig=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent="";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
     im.onerror=function(){$("#perr").textContent="Не получилось открыть это фото. Попробуйте JPG или PNG."};im.src=u});
+
+  $("#prm").addEventListener("click",function(){var b=this,st=$("#pbgs");b.disabled=true;
+    removeBg(orig,function(t){st.textContent=t}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
+      b.disabled=false;b.classList.add("hidden");$("#pundo").classList.remove("hidden");st.textContent="Готово. Проверьте края: если что-то срезало — верните исходный фон."})
+     .catch(function(e){b.disabled=false;st.textContent="Не получилось убрать фон: "+(e&&e.message||e)+". Попробуйте на компьютере в Chrome."})});
+  $("#pundo").addEventListener("click",function(){img=orig;cut=false;render();this.classList.add("hidden");$("#prm").classList.remove("hidden");$("#pbgs").textContent=""});
   $$('input[name="pm"]').forEach(function(r){r.addEventListener("change",function(){mode=r.value;render()})});
   $("#ppos").addEventListener("input",function(e){pos=+e.target.value;render()});
   $("#pzoom").addEventListener("input",function(e){zoom=+e.target.value;render()});
@@ -508,6 +515,29 @@ function pForm(p,isNew){
   if(!isNew)$("#pdel").addEventListener("click",function(){if(!confirm("Удалить «"+p.name+"» с сайта навсегда? Если нужно убрать на время — снимите галочку «Показывать на сайте».")) return;
     api("products/"+p.id,{method:"DELETE"}).then(function(j){if(j.ok){toast("Удалено");CATN=null;$("#ov").innerHTML="";location.hash="products"}})});
 }
+
+
+/* ---------- удаление фона: бесплатная модель BiRefNet lite (MIT), работает прямо в браузере ---------- */
+var TJ_URL="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2",BG_MODEL="onnx-community/BiRefNet_lite-ONNX",bgModel=null;
+function loadBg(say){if(bgModel)return bgModel;
+  bgModel=import(TJ_URL).then(function(T){T.env.allowLocalModels=false;var got={},seen=0;
+    var prog=function(p){if(p.status==="progress"&&p.total){got[p.file]=[p.loaded,p.total];var l=0,t=0;for(var k in got){l+=got[k][0];t+=got[k][1]}var pc=Math.round(l/t*100);if(pc!==seen){seen=pc;say("Загружаем модель: "+pc+"% из "+Math.round(t/1048576)+" МБ. Это один раз — дальше будет быстро.")}}};
+    var tries=navigator.gpu?[{device:"webgpu",dtype:"fp16"},{device:"webgpu",dtype:"fp32"},{device:"wasm",dtype:"fp32"}]:[{device:"wasm",dtype:"fp32"}];
+    var attempt=function(i){var o=tries[i];return T.AutoModel.from_pretrained(BG_MODEL,{device:o.device,dtype:o.dtype,progress_callback:prog})
+      .catch(function(e){if(i+1<tries.length)return attempt(i+1);throw e})};
+    return Promise.all([attempt(0),T.AutoProcessor.from_pretrained(BG_MODEL)]).then(function(r){return {T:T,model:r[0],proc:r[1]}})});
+  bgModel.catch(function(){bgModel=null});return bgModel}
+function removeBg(im,say){say("Готовим модель…");
+  return loadBg(say).then(function(M){say("Убираем фон… (10–60 секунд)");
+    var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,1600/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);
+    var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(im,0,0,W,H);
+    var raw=new M.T.RawImage(new Uint8ClampedArray(x.getImageData(0,0,W,H).data),W,H,4);
+    return M.proc(raw.rgb()).then(function(inp){return M.model({input_image:inp.pixel_values})}).then(function(out){
+      return M.T.RawImage.fromTensor(out.output_image[0].sigmoid().mul(255).to("uint8")).resize(W,H)}).then(function(mask){
+      var d=x.getImageData(0,0,W,H),md=mask.data,x0=W,y0=H,x1=0,y1=0;
+      for(var i=0;i<W*H;i++){var a=md[i];d.data[i*4+3]=a<12?0:a;if(a>60){var px=i%W,py=(i/W)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}}
+      if(x1<=x0||y1<=y0)throw new Error("на фото не нашлась композиция");
+      x.putImageData(d,0,0);var o=document.createElement("canvas");o.width=x1-x0+1;o.height=y1-y0+1;o.getContext("2d").drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o})})}
 
 /* ---------- clients ---------- */
 var cq="";
