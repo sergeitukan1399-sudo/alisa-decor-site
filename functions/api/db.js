@@ -45,6 +45,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS order_log (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, at TEXT NOT NULL, who TEXT, text TEXT)`,
   `CREATE INDEX IF NOT EXISTS order_log_o ON order_log(order_id)`,
   `CREATE TABLE IF NOT EXISTS customers (phone TEXT PRIMARY KEY, name TEXT, note TEXT, created_at TEXT, updated_at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS products (
+    id TEXT PRIMARY KEY, cat TEXT, cats TEXT, name TEXT, sub TEXT, price INTEGER DEFAULT 0, items TEXT, photo TEXT,
+    wish INTEGER DEFAULT 0, wph TEXT, recolor INTEGER DEFAULT 0, badge TEXT DEFAULT '', pop INTEGER DEFAULT 0,
+    active INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS images (key TEXT PRIMARY KEY, type TEXT, data BLOB, created_at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, name TEXT, phone TEXT, text TEXT, done INTEGER DEFAULT 0, done_at TEXT)`,
 ];
 let ready = null;
@@ -108,4 +114,25 @@ export function orderTelegram(o, site) {
   if (o.pay) lines.push(`💳 Оплата: ${o.pay === 'card' ? 'картой' : 'наличными'} ${pickup ? 'в магазине' : 'курьеру'}`);
   if (o.comment) lines.push('', `📝 Комментарий: «${esc(o.comment)}»`);
   return lines;
+}
+
+// ---- каталог
+export const CATS = { birthday: 'День рождения', wedding: 'Свадьба', newborn: 'Выписка', jubilee: 'Юбилей', opening: 'Открытие', facade: 'Декор фасада', boy: 'Для мальчика', girl: 'Для девочки', him: 'Для него', her: 'Для неё', welcome: 'Welcome Zone', gender: 'Гендер-пати', christening: 'Крестины', box: 'Коробка-сюрприз', bubble: 'Bubble Box' };
+
+// Первый запуск: переносим композиции, которые сейчас зашиты в сайт (catalog.json), в базу.
+export async function seedCatalog(D, env, origin) {
+  const f = await D.prepare("SELECT v FROM meta WHERE k = 'catalog_seeded'").first();
+  if (f) return;
+  try {
+    const r = await env.ASSETS.fetch(new Request(origin + '/catalog.json'));
+    if (!r.ok) return;
+    const list = await r.json(), t = nowIso();
+    await D.batch(list.map(p => D.prepare(`INSERT OR IGNORE INTO products (id, cat, cats, name, sub, price, items, photo, wish, wph, recolor, badge, pop, active, created_at, updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)`).bind(p.id, p.cat, JSON.stringify(p.cats || []), p.name, p.sub || '', p.price | 0, JSON.stringify(p.items || []), p.photo || '', p.wish ? 1 : 0, p.wph || '', p.recolor ? 1 : 0, p.badge || '', p.pop | 0, t, t)));
+    await D.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('catalog_seeded', ?)").bind(t).run();
+  } catch (e) { }
+}
+export function productOut(r) {
+  const j = (v, d) => { try { return JSON.parse(v || '') || d; } catch (e) { return d; } };
+  return { id: r.id, cat: r.cat, cats: j(r.cats, []), name: r.name, sub: r.sub || '', price: r.price | 0, items: j(r.items, []), photo: r.photo || '', wish: !!r.wish, wph: r.wph || '', recolor: !!r.recolor, badge: r.badge || '', pop: r.pop | 0, active: !!r.active, updated_at: r.updated_at };
 }

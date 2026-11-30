@@ -1,5 +1,5 @@
 // /api/admin/* — API админки (CRM). Вход по паролю из секрета ADMIN_PASSWORD, сессия в подписанной cookie.
-import { db, json, cut, normPhone, nowIso, upsertCustomer, logOrder, syncTelegram, tgApi, orderTelegram, tgMarkup, localDate, STATUS, SOURCES } from './db.js';
+import { db, json, cut, normPhone, nowIso, upsertCustomer, logOrder, syncTelegram, tgApi, orderTelegram, tgMarkup, localDate, STATUS, SOURCES, CATS, seedCatalog, productOut } from './db.js';
 
 const COOKIE = 'alisa_crm';
 const DAYS = 30;
@@ -145,6 +145,67 @@ export async function onRequest({ request, env }) {
     const orders = await all('SELECT id, num, created_at, source, status, sum, event_date, event_time, items FROM orders WHERE phone = ? ORDER BY id DESC', phone);
     const messages = await all('SELECT id, created_at, text, done FROM messages WHERE phone = ? ORDER BY id DESC', phone);
     return json({ ok: true, customer: c, orders, messages });
+  }
+
+  // ---- каталог
+  if (path === 'products' && method === 'GET') {
+    await seedCatalog(D, env, url.origin);
+    const rows = await all('SELECT * FROM products ORDER BY active DESC, pop DESC, created_at DESC');
+    return json({ ok: true, products: rows.map(productOut), cats: CATS });
+  }
+  const prodFields = b => {
+    const o = {};
+    if ('name' in b) o.name = cut(b.name, 120).trim();
+    if ('sub' in b) o.sub = cut(b.sub, 200).trim();
+    if ('price' in b) o.price = int(b.price) || 0;
+    if ('cat' in b) o.cat = CATS[b.cat] ? b.cat : 'birthday';
+    if ('cats' in b) o.cats = JSON.stringify((Array.isArray(b.cats) ? b.cats : []).filter(c => CATS[c]).slice(0, 6));
+    if ('items' in b) o.items = JSON.stringify((Array.isArray(b.items) ? b.items : String(b.items || '').split('\n')).map(x => cut(String(x).trim(), 120)).filter(Boolean).slice(0, 20));
+    if ('photo' in b) o.photo = /^(img\/[\w.-]+|\/api\/img\/[\w/.-]+)$/.test(String(b.photo || '')) ? String(b.photo) : '';
+    if ('wish' in b) o.wish = b.wish ? 1 : 0;
+    if ('wph' in b) o.wph = cut(b.wph, 120);
+    if ('recolor' in b) o.recolor = b.recolor ? 1 : 0;
+    if ('badge' in b) o.badge = ['hit', 'new'].includes(b.badge) ? b.badge : '';
+    if ('active' in b) o.active = b.active ? 1 : 0;
+    if ('pop' in b) o.pop = Math.round(Number(b.pop) || 0);
+    return o;
+  };
+  if (path === 'products' && method === 'POST') {
+    await seedCatalog(D, env, url.origin);
+    const b = await body(), o = prodFields(b);
+    if (!o.name) return json({ ok: false, error: 'Укажите название' }, 400);
+    if (!o.price) return json({ ok: false, error: 'Укажите цену' }, 400);
+    if (!o.photo) return json({ ok: false, error: 'Добавьте фото' }, 400);
+    const mx = await D.prepare("SELECT COALESCE(MAX(pop), 0) m FROM products WHERE badge != 'hit'").first();
+    const id = 'c-' + Date.now().toString(36), t = nowIso();
+    const row = Object.assign({ cat: 'birthday', cats: '[]', sub: '', items: '[]', wish: 0, wph: '', recolor: 1, badge: '', active: 1, pop: Math.min(99, (mx.m | 0) + 1) }, o);
+    await D.prepare(`INSERT INTO products (id, cat, cats, name, sub, price, items, photo, wish, wph, recolor, badge, pop, active, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(id, row.cat, row.cats, row.name, row.sub, row.price, row.items, row.photo, row.wish, row.wph, row.recolor, row.badge, row.pop, row.active, t, t).run();
+    return json({ ok: true, id });
+  }
+  m = path.match(/^products\/([\w-]+)$/);
+  if (m) {
+    const p = await D.prepare('SELECT * FROM products WHERE id = ?').bind(m[1]).first();
+    if (!p) return json({ ok: false, error: 'not_found' }, 404);
+    if (method === 'DELETE') { await D.prepare('DELETE FROM products WHERE id = ?').bind(m[1]).run(); return json({ ok: true }); }
+    if (method === 'PATCH') {
+      const o = prodFields(await body());
+      if ('name' in o && !o.name) return json({ ok: false, error: 'Укажите название' }, 400);
+      const k = Object.keys(o);
+      if (k.length) await D.prepare(`UPDATE products SET ${k.map(x => x + ' = ?').join(', ')}, updated_at = ? WHERE id = ?`).bind(...k.map(x => o[x]), nowIso(), m[1]).run();
+      return json({ ok: true, product: productOut(await D.prepare('SELECT * FROM products WHERE id = ?').bind(m[1]).first()) });
+    }
+    return json({ ok: true, product: productOut(p) });
+  }
+  if (path === 'upload' && method === 'POST') {
+    const type = (request.headers.get('Content-Type') || '').split(';')[0];
+    const buf = new Uint8Array(await request.arrayBuffer());
+    const isWebp = buf.length > 12 && String.fromCharCode(...buf.slice(0, 4)) === 'RIFF' && String.fromCharCode(...buf.slice(8, 12)) === 'WEBP';
+    const isJpg = buf[0] === 0xFF && buf[1] === 0xD8;
+    if (!(isWebp || isJpg) || buf.length > 1800000) return json({ ok: false, error: 'Нужна картинка до 1,8 МБ' }, 400);
+    const ext = isWebp ? 'webp' : 'jpg', key = 'p/' + Date.now().toString(36) + '-' + crypto.randomUUID().slice(0, 8) + '.' + ext;
+    await D.prepare('INSERT INTO images (key, type, data, created_at) VALUES (?, ?, ?, ?)').bind(key, isWebp ? 'image/webp' : 'image/jpeg', buf, nowIso()).run();
+    return json({ ok: true, url: '/api/img/' + key });
   }
 
   // ---- сообщения с сайта

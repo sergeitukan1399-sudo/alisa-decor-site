@@ -1998,7 +1998,7 @@ P.forEach(function(p){p.cats=[p.cat].concat(EXTRA_CATS[p.id]||[])});
 function inC(p,id){return id==="all"||p.cats.indexOf(id)>-1}
 /* categories shown even before real compositions arrive */
 var KEEP_CATS=["jubilee","boy","girl","her","him","christening"];
-CATS=CATS.filter(function(c){return KEEP_CATS.indexOf(c.id)>-1||P.some(function(p){return inC(p,c.id)})});
+var ALLCATS=CATS.slice();CATS=CATS.filter(function(c){return KEEP_CATS.indexOf(c.id)>-1||P.some(function(p){return inC(p,c.id)})});
 var HAS_HITS=P.some(function(p){return p.badge==="Хит"});
 var WISH_CATS=["wedding","welcome","facade"];
 var REVIEWS=[
@@ -2022,6 +2022,7 @@ var TOWNS=["Комрат","Чадыр-Лунга","Вулканешты","Кон
 /* ---------- state ---------- */
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+try{applyCatalog(JSON.parse(localStorage.getItem("alisa-catalog")||"null"))}catch(e){}
 var cart=load("alisa-cart",[]);(function(){var seen={};cart=cart.filter(function(c){if(seen[c.id])return false;seen[c.id]=1;c.qty=1;return true})})();           // [{id,qty,wish}]
 var favs=load("alisa-favs",{});cart=cart.filter(function(c){return byId(c.id)});Object.keys(favs).forEach(function(k){if(!byId(k))delete favs[k]});
 var lastOrder=null;
@@ -2576,7 +2577,22 @@ document.addEventListener("submit",function(e){
 $("#yr").textContent=new Date().getFullYear();updFav();
 saveCart();
 if(!load("alisa-cookie",null))$("#cookie").classList.remove("hidden");
+/* ---------- каталог из CRM: Нина добавляет и меняет композиции в /admin ---------- */
+function applyCatalog(list){if(!list||!list.length)return false;
+  var cb=function(id){for(var i=0;i<ALLCATS.length;i++)if(ALLCATS[i].id===id)return ALLCATS[i];return ALLCATS[0]};
+  var np=list.map(function(x){var c=cb(x.cat);return {id:x.id,client:true,cat:c.id,catName:c.name,name:x.name,sub:x.sub||"",price:+x.price||0,items:x.items&&x.items.length?x.items:undefined,wish:!!x.wish,wph:x.wph||undefined,recolor:!!x.recolor,tone:c.t,box:false,variant:0,photo:x.photo,pop:+x.pop||0,badge:x.badge==="hit"?"Хит":x.badge==="new"?"Новинка":"",cats:[c.id].concat((x.cats||[]).filter(function(k){return k!==c.id}))}});
+  var sig=function(a){return JSON.stringify(a.map(function(p){return [p.id,p.cat,p.name,p.sub,p.price,p.photo,p.badge,p.pop,p.cats,p.items||[],p.wish,p.recolor,p.wph||""]}))};
+  if(sig(np)===sig(P))return false;
+  P=np;NEW=P.filter(function(p){return p.badge==="Новинка"}).map(function(p){return p.id});HAS_HITS=P.some(function(p){return p.badge==="Хит"});
+  CATS=ALLCATS.filter(function(c){return KEEP_CATS.indexOf(c.id)>-1||P.some(function(p){return inC(p,c.id)})});
+  var ok={};CATS.forEach(function(c){ok[c.id]=1});
+  var QA=function(q){return [].slice.call(document.querySelectorAll(q))};
+  QA('a[href^="#catalog/"]').forEach(function(a){if(a.closest("#app"))return;var id=a.getAttribute("href").split("/")[1];if(!id)return;a.hidden=!ok[id];if(ok[id])a.style.removeProperty("display");else a.style.setProperty("display","none","important")});
+  QA('a[href="#home/hits"],a[data-sortset="hits"]').forEach(function(a){if(a.closest("#app"))return;a.hidden=!HAS_HITS;if(HAS_HITS)a.style.removeProperty("display");else a.style.setProperty("display","none","important")});
+  return true}
 route();
+if(window.fetch&&/^https?:/.test(location.protocol))fetch("/api/catalog").then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.products)return;try{localStorage.setItem("alisa-catalog",JSON.stringify(j.products))}catch(e){}
+  if(applyCatalog(j.products)){var y=window.scrollY;route();window.scrollTo(0,y)}}).catch(function(){});
 })();
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-sortset]");if(a&&window.__setSort)window.__setSort(a.getAttribute("data-sortset"))},true);
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#home"]');if(!a)return;var h=location.hash;if(h===""||h==="#"||h==="#home"){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});}},true);
