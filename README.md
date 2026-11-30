@@ -16,3 +16,11 @@ npm run check      # после правок: покажет, что измен�
 ```
 
 Картинки отличий — в `tools/shots/diff`. Папки `shots` и `node_modules` в git не попадают.
+
+## CRM (админка заказов)
+
+- Адрес: `/admin/` — вход по паролю из секрета `ADMIN_PASSWORD` (Cloudflare → Worker → Settings → Variables and Secrets).
+- База: Cloudflare D1 `alisa-crm` (binding `DB`), создаётся автоматически при деплое, таблицы — при первом запросе.
+- Заказы с сайта и сообщения со страницы «Контакты» сохраняются в базу и уходят в Telegram; кнопки в Telegram и статусы в админке синхронизированы.
+- Утренняя сводка в Telegram — cron `0 6 * * *` (08:00 зимой по Кишинёву).
+- Диагностика: `GET /api/order` показывает, подключены ли DB, TG и ADMIN_PASSWORD.

@@ -7,6 +7,10 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  // База CRM. ID создаётся автоматически при первом деплое (wrangler ≥ 4.45).
+  "d1_databases": [{ "binding": "DB", "database_name": "alisa-crm" }],
+  // Утренняя сводка в Telegram: 06:00 UTC = 08:00 зимой / 09:00 летом по Кишинёву
+  "triggers": { "crons": ["0 6 * * *"] },
   "keep_vars": true,
   "observability": { "enabled": true }
 }

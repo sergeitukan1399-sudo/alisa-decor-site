@@ -2029,6 +2029,7 @@ var view={cat:"all",sort:"pop",q:"",budget:"any",pmin:0,pmax:0};window.__setSort
 var PRICES=[["Все цены",0,0],["до 250 лей",0,250],["250–350 лей",250,350],["350–450 лей",350,450],["от 450 лей",450,0]];
 function priceLabel(){if(!view.pmin&&!view.pmax)return "";if(!view.pmin)return "до "+lei(view.pmax);if(!view.pmax)return "от "+lei(view.pmin);return view.pmin+"–"+lei(view.pmax)}
 var co={step:1,data:{msgr:"Instagram",how:"delivery",pay:"cash"}};
+var TSLOTS=["Любое время","9:00–11:00","11:00–13:00","13:00–15:00","15:00–17:00","17:00–19:00"];
 
 /* ---------- helpers ---------- */
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -2261,6 +2262,8 @@ function pCheckout(){
    '<fieldset class="field" style="border:0;padding:0;margin-inline:0"><legend class="l" style="font-weight:700;font-size:14px;margin-bottom:6px">Как с вами связаться</legend><div class="opts">'+opt("msgr","Instagram","Instagram",d.msgr)+opt("msgr","Telegram","Telegram",d.msgr)+opt("msgr","WhatsApp","WhatsApp",d.msgr)+opt("msgr","Viber","Viber",d.msgr)+opt("msgr","Звонок","Позвоните мне",d.msgr)+'</div></fieldset>'+
    '<button class="btn" type="button" id="toS2" style="margin-top:26px">Далее '+ARROW+'</button></div>';
   var s2='<div id="s2"'+(co.step===2?'':' hidden')+'>'+
+   '<div class="two"><div class="field" data-f="date"><label for="fDate">Когда нужен заказ</label><input class="inp" id="fDate" type="date" min="'+min+'" value="'+esc(d.date||"")+'"><span class="err" hidden></span></div>'+
+   '<div class="field"><label for="fTime">Удобное время</label><select class="inp" id="fTime">'+TSLOTS.map(function(t){return '<option'+(d.time===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div></div>'+
    '<fieldset class="field" style="border:0;padding:0;margin-inline:0"><legend class="l" style="font-weight:700;font-size:14px;margin-bottom:6px">Способ получения</legend><div class="opts">'+opt("how","delivery","Доставка",d.how)+opt("how","pickup","Самовывоз — ул. Ленина, 143",d.how)+'</div></fieldset>'+
    '<div id="delivBox"'+(d.how==="delivery"?'':' hidden')+'><div class="two"><div class="field" data-f="town"><label for="fTown">Населённый пункт</label><select class="inp" id="fTown"><option value="">Выберите из списка</option>'+TOWNS.map(function(t){return '<option'+(d.town===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select><span class="err" hidden></span></div>'+
    '<div class="field" data-f="addr"><label for="fAddr">Адрес</label><input class="inp" id="fAddr" autocomplete="street-address" value="'+esc(d.addr)+'" placeholder="Улица, дом, ориентир"><span class="err" hidden></span></div></div><p class="hint" style="margin-top:8px">Стоимость и возможность доставки по адресу подтвердим после получения заказа</p></div>'+
@@ -2467,13 +2470,14 @@ function initRev(){
 /* ---------- checkout ---------- */
 function setErr(k,msg){var f=$('.field[data-f="'+k+'"]');if(!f)return msg===true;var e=f.querySelector(".err");if(msg===true){f.classList.remove("bad");e.hidden=true;return true}f.classList.add("bad");e.textContent=msg;e.hidden=false;return false}
 function grab(){var d=co.data;var g=function(id){var e=document.getElementById(id);return e?e.value:undefined};
-  ["name:fName","phone:fPhone","town:fTown","addr:fAddr","comm:fComm"].forEach(function(x){var k=x.split(":");var v=g(k[1]);if(v!==undefined)d[k[0]]=v});
+  ["name:fName","phone:fPhone","town:fTown","addr:fAddr","comm:fComm","date:fDate","time:fTime"].forEach(function(x){var k=x.split(":");var v=g(k[1]);if(v!==undefined)d[k[0]]=v});
   ["msgr","how","pay"].forEach(function(n){var r=$('input[name="'+n+'"]:checked');if(r)d[n]=r.value});
   var c=$("#fConsent");if(c)d.consent=c.checked;}
 function v1(){var d=co.data,ok=true;ok=setErr("name",(d.name||"").trim().length>=2?true:"Напишите, как к вам обращаться")&&ok;
   var digits=(d.phone||"").replace(/\D/g,"");if(digits.indexOf("373")===0)digits=digits.slice(3);if(digits.charAt(0)==="0")digits=digits.slice(1);
   ok=setErr("phone",digits.length===8?true:"Проверьте номер: после +373 должно быть 8 цифр")&&ok;return ok}
 function v2(){var d=co.data,ok=true;
+  var td=new Date(),tds=td.getFullYear()+"-"+String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0");ok=setErr("date",!d.date?"Выберите дату, к которой нужен заказ":(d.date<tds?"Эта дата уже прошла":true))&&ok;
   if(d.how==="delivery"){ok=setErr("town",d.town?true:"Выберите населённый пункт")&&ok;ok=setErr("addr",(d.addr||"").trim()?true:"Напишите адрес доставки")&&ok}
   ok=setErr("consent",d.consent?true:"Без согласия мы не сможем принять заказ")&&ok;return ok}
 function firstBad(){var b=$(".field.bad .inp, .field.bad input");if(b)b.focus()}
@@ -2560,7 +2564,7 @@ document.addEventListener("submit",function(e){
     if(!v2()){firstBad();return}
     co.sending=true;var sb=e.target.querySelector('[type="submit"]');if(sb){sb.disabled=true;sb.setAttribute("aria-busy","true")}
     var d=co.data,t=totals();
-    lastOrder={num:String(Date.now()).slice(-5),name:d.name.trim(),phone:d.phone.trim(),msgr:d.msgr,how:d.how,town:d.town,addr:(d.addr||"").trim(),pay:d.pay,sum:t.sum,comm:(d.comm||"").trim(),
+    lastOrder={num:String(Date.now()).slice(-5),name:d.name.trim(),phone:d.phone.trim(),msgr:d.msgr,how:d.how,town:d.town,addr:(d.addr||"").trim(),pay:d.pay,sum:t.sum,comm:(d.comm||"").trim(),date:d.date||"",time:d.time||"",
       items:cart.map(function(c){var p=byId(c.id);var w=String(c.wish||"").match(/Цвет: ([^·;\n]+)/);return {id:p.id,name:p.name,qty:c.qty,sum:p.price*c.qty,color:w?w[1].trim():"как на фото"}})};
     var done=function(ok){lastOrder.sent=ok;if(ok){cart=[];saveCart()}co.step=1;location.hash="thanks";setTimeout(function(){co.sending=false;if(sb){sb.disabled=false;sb.removeAttribute("aria-busy")}},800)};
     var ctl=window.AbortController?new AbortController():null;var tm=setTimeout(function(){ctl&&ctl.abort()},12000);
