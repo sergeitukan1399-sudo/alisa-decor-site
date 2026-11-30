@@ -147,6 +147,26 @@ export async function onRequest({ request, env }) {
     return json({ ok: true, customer: c, orders, messages });
   }
 
+  // ---- статистика
+  if (path === 'report') {
+    const from = dateOk(url.searchParams.get('from')), to = dateOk(url.searchParams.get('to'));
+    if (!from || !to) return json({ ok: false, error: 'period' }, 400);
+    const DAY = "COALESCE(NULLIF(event_date,''), substr(created_at,1,10))";
+    const orders = await all(`SELECT id, status, source, phone, sum, delivery_fee, items, ${DAY} d, substr(created_at,1,10) c FROM orders WHERE ${DAY} BETWEEN ? AND ?`, from, to);
+    const evs = await all('SELECT day, type, pid, n FROM ev_daily WHERE day BETWEEN ? AND ?', from, to);
+    const siteOrders = await D.prepare("SELECT COUNT(*) n FROM orders WHERE source = 'site' AND substr(created_at,1,10) BETWEEN ? AND ?").bind(from, to).first();
+    const prods = await all('SELECT id, name, cat, photo FROM products');
+    // повторные клиенты: у кого в периоде есть заказ и был хотя бы один заказ раньше
+    const phones = [...new Set(orders.filter(o => o.status !== 'cancel').map(o => o.phone))];
+    let repeat = 0;
+    for (let i = 0; i < phones.length; i += 50) {
+      const chunk = phones.slice(i, i + 50);
+      const r = await D.prepare(`SELECT COUNT(DISTINCT phone) n FROM orders WHERE status != 'cancel' AND phone IN (${chunk.map(() => '?').join(',')}) AND ${DAY} < ?`).bind(...chunk, from).first();
+      repeat += r.n;
+    }
+    return json({ ok: true, orders: orders.map(o => ({ ...o, items: (() => { try { return JSON.parse(o.items || '[]'); } catch (e) { return []; } })() })), events: evs, site_orders: siteOrders.n, products: prods, cats: CATS, clients: phones.length, repeat });
+  }
+
   // ---- каталог
   if (path === 'products' && method === 'GET') {
     await seedCatalog(D, env, url.origin);

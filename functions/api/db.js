@@ -51,6 +51,7 @@ const SCHEMA = [
     active INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS images (key TEXT PRIMARY KEY, type TEXT, data BLOB, created_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
+  `CREATE TABLE IF NOT EXISTS ev_daily (day TEXT NOT NULL, type TEXT NOT NULL, pid TEXT NOT NULL DEFAULT '', n INTEGER DEFAULT 0, PRIMARY KEY (day, type, pid))`,
   `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, name TEXT, phone TEXT, text TEXT, done INTEGER DEFAULT 0, done_at TEXT)`,
 ];
 let ready = null;

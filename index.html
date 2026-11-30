@@ -1891,7 +1891,7 @@ a.cg-link:hover .cg-ic{border-color:rgba(107,75,216,.35);background:#EEE8FA;colo
     
 
   </div>
-  <div class="fbottom"><span>© <span id="yr"></span> Alisa Decor &amp; Balloons. Все права защищены.</span><span class="fblinks"><a href="#privacy">Политика конфиденциальности</a><a href="#privacy/terms">Условия покупки</a><a href="#" data-cookie-open>Настройки cookie</a></span></div>
+  <div class="fbottom"><span>© <span id="yr"></span> Alisa Decor &amp; Balloons. Все права защищены.</span><span class="fblinks"><a href="#privacy">Политика конфиденциальности</a><a href="#privacy/terms">Условия покупки</a></span></div>
 </div></footer>
 
 <nav class="tabbar" aria-label="Быстрое меню">
@@ -1912,8 +1912,8 @@ a.cg-link:hover .cg-ic{border-color:rgba(107,75,216,.35);background:#EEE8FA;colo
 </div></div>
 
 <div class="cookie hidden" id="cookie" role="dialog" aria-label="Cookie">
-  <p>Мы используем cookie, чтобы сайт работал, а с вашего согласия — чтобы считать посещения. <a href="#privacy">Подробнее</a></p>
-  <div class="b"><button class="p" data-ck="all">Принять все</button><button data-ck="none">Отклонить</button></div>
+  <p>Мы не используем cookie. В браузере хранятся только ваша корзина и избранное, а посещения считаем обезличенно. <a href="#privacy">Подробнее</a></p>
+  <div class="b"><button class="p" data-ck="ok">Понятно</button></div>
 </div>
 <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="box">
   <h3 id="sheetT" style="font-size:20px">Контакты</h3>
@@ -2022,8 +2022,12 @@ var TOWNS=["Комрат","Чадыр-Лунга","Вулканешты","Кон
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 try{applyCatalog(JSON.parse(localStorage.getItem("alisa-catalog")||"null"))}catch(e){}
+ev("visit");
 var cart=load("alisa-cart",[]);(function(){var seen={};cart=cart.filter(function(c){if(seen[c.id])return false;seen[c.id]=1;c.qty=1;return true})})();           // [{id,qty,wish}]
 var favs=load("alisa-favs",{});cart=cart.filter(function(c){return byId(c.id)});Object.keys(favs).forEach(function(k){if(!byId(k))delete favs[k]});
+/* обезличенная статистика воронки: без cookie и без данных о человеке, каждое событие — один раз за визит */
+function ev(type,pid){try{if(navigator.webdriver||!/^https?:/.test(location.protocol))return;var k="ev:"+type+":"+(pid||"");if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
+  var b=JSON.stringify({t:type,p:pid||""});if(navigator.sendBeacon)navigator.sendBeacon("/api/ev",new Blob([b],{type:"application/json"}));else fetch("/api/ev",{method:"POST",body:b,headers:{"Content-Type":"application/json"},keepalive:true})}catch(e){}}
 var lastOrder=null;
 var view={cat:"all",sort:"pop",q:"",budget:"any",pmin:0,pmax:0};window.__setSort=function(v){view.sort=v;view.cat="all"};
 var PRICES=[["Все цены",0,0],["до 250 лей",0,250],["250–350 лей",250,350],["350–450 лей",350,450],["от 450 лей",450,0]];
@@ -2203,7 +2207,7 @@ function pCatalog(){
 function plural(n,f){var m=n%10,h=n%100;return f[(m===1&&h!==11)?0:(m>=2&&m<=4&&(h<10||h>=20))?1:2]}
 var COLORS=[["Лаванда","#B9A7D6"],["Белый","#FFFFFF"],["Пудровый","#F2C9D4"],["Голубой","#BFD7F0"],["Золото","#D9B56B"]];
 function prodWish(){var c=$("#pColor"),w=$("#wish");return [c&&c.textContent!=="Как на фото"?"Цвет: "+c.textContent:"",w?w.value.trim():""].filter(Boolean).join(" · ")}
-function pProduct(id){
+function pProduct(id){ev("view",id);
   var p=byId(id);if(!p)return pNotFound();
   var wish=WISH_CATS.indexOf(p.cat)>-1||p.wish;
   var sim=P.filter(function(x){return x.cat===p.cat&&x.id!==p.id}).concat(P.filter(function(x){return x.badge&&x.cat!==p.cat})).slice(0,4);
@@ -2253,7 +2257,7 @@ function pCart(){
    '<a class="kgo" href="#checkout">Оформить заказ</a><p class="kfine">Без регистрации и без предоплаты</p></aside></div></div>';
 }
 function opt(name,val,label,cur){return '<label class="opt"><input type="radio" name="'+name+'" value="'+val+'"'+(cur===val?' checked':'')+'><span>'+label+'</span></label>'}
-function pCheckout(){
+function pCheckout(){ev("checkout");
   if(!cart.length){return pCart()}
   var d=co.data;var today=new Date();var min=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
   var s1='<div id="s1"'+(co.step===1?'':' hidden')+'>'+
@@ -2312,7 +2316,7 @@ function pContacts(){
 function pPrivacy(sub){
   return '<div class="wrap"><nav class="crumbs"><a href="#home">Главная</a> / '+(sub==="terms"?"Условия покупки":"Политика конфиденциальности")+'</nav><article class="doc"><h1 class="h2">'+(sub==="terms"?"Условия покупки":"Политика конфиденциальности")+'</h1><p><span class="tbd">Шаблон — финальный текст проверяет юрист</span></p>'+
   (sub==="terms"?'<h3>Товар</h3><p>Мы продаём готовые композиции из воздушных шаров. Наборы продаются такими, как на фото; пожелания покупателя обсуждаются при подтверждении заказа.</p><h3>Заказ и подтверждение</h3><p>После оформления мы связываемся с вами и подтверждаем получение и оплату.</p><h3>Отмена и возврат</h3><p><span class="tbd">Условия уточняются</span></p>':
-  '<h3>Какие данные мы собираем</h3><p>Имя, телефон, способ связи, адрес доставки и комментарий — только для выполнения заказа.</p><h3>Кому передаём</h3><p>Курьеру — только то, что нужно для доставки.</p><h3>Ваши права</h3><p>Вы можете запросить доступ, исправление или удаление данных, написав нам в Instagram или по телефону.</p><h3>Cookie</h3><p>Обязательные — для работы корзины; аналитические — только с вашего согласия.</p><h3>Оператор данных</h3><p><span class="tbd">Реквизиты компании уточняются</span></p>')+
+  '<h3>Какие данные мы собираем</h3><p>Имя, телефон, способ связи, адрес доставки и комментарий — только для выполнения заказа.</p><h3>Кому передаём</h3><p>Курьеру — только то, что нужно для доставки.</p><h3>Ваши права</h3><p>Вы можете запросить доступ, исправление или удаление данных, написав нам в Instagram или по телефону.</p><h3>Как хранятся данные</h3><p>Данные заказов хранятся в защищённой базе магазина и доступны только сотрудникам. Мы храним их, пока они нужны для выполнения заказов и связи с вами, и удаляем по вашему запросу.</p><h3>Cookie и статистика</h3><p>Мы не используем cookie и рекламные трекеры. В вашем браузере хранятся только корзина, избранное и данные формы заказа. Посещения сайта считаются обезличенно (Cloudflare Web Analytics, без cookie), а также общее число просмотров композиций и добавлений в корзину — без привязки к вам.</p><h3>Оператор данных</h3><p><span class="tbd">Реквизиты компании уточняются</span></p>')+
   '</article></div>';
 }
 function pNotFound(){return '<div class="wrap"><div class="empty" style="margin-top:24px"><h1 class="h2">Шарик улетел</h1><p class="sub" style="margin-top:8px">Такой страницы нет. Зато есть много готовых композиций</p><a class="btn" href="#catalog" style="margin-top:18px">В каталог</a></div>'+'<section class="sec" style="padding-top:28px" aria-labelledby="emHits"><div class="sec-head"><h2 class="h2" id="emHits" style="font-size:24px">Чаще всего выбирают</h2><a class="link" href="#catalog">Весь каталог →</a></div><div class="hgrid">'+P.filter(function(p){return p.badge==="Хит"}).sort(function(a,b){return b.pop-a.pop}).slice(0,4).map(hitCard).join('')+'</div></section>'+'</div>'}
@@ -2442,7 +2446,7 @@ function pFavs(arg){
    '<div class="hgrid">'+list.map(hitCard).join('')+'</div></div>';
 }
 function saveCart(){store("alisa-cart",cart);var n=totals().n;$$("[data-count]").forEach(function(e){e.textContent=n});$$("[data-count-badge]").forEach(function(e){e.textContent=n;e.hidden=!n})}
-function add(id,qty,wish,quiet){var p=byId(id);if(!p)return;var f=null;cart.forEach(function(c){if(c.id===id)f=c});if(f){f.wish=wish||f.wish;saveCart();if(!quiet)toast('«'+p.name+'» уже в корзине','<a href="#cart">Открыть</a>');return}cart.push({id:id,qty:1,wish:wish||""});saveCart();if(!quiet)toast('Товар добавлен в корзину','<a href="#cart">Открыть</a>')}
+function add(id,qty,wish,quiet){var p=byId(id);if(!p)return;ev("cart",id);var f=null;cart.forEach(function(c){if(c.id===id)f=c});if(f){f.wish=wish||f.wish;saveCart();if(!quiet)toast('«'+p.name+'» уже в корзине','<a href="#cart">Открыть</a>');return}cart.push({id:id,qty:1,wish:wish||""});saveCart();if(!quiet)toast('Товар добавлен в корзину','<a href="#cart">Открыть</a>')}
 var tT;function toast(t,link){var el=$("#toast");el.innerHTML=esc(t)+(link?" "+link:"");el.classList.remove("hidden");clearTimeout(tT);tT=setTimeout(function(){el.classList.add("hidden")},2800)}
 
 /* ---------- categories row ---------- */
@@ -2520,7 +2524,7 @@ document.addEventListener("click",function(e){
   if(t.hasAttribute("data-cq")){var a=t.getAttribute("data-cq").split("|");var c=cart[+a[0]];c.qty=Math.max(1,Math.min(20,c.qty+(+a[1])));saveCart();route();return}
   if(t.hasAttribute("data-qi")||t.hasAttribute("data-qd")){var qi=+(t.getAttribute("data-qi")||t.getAttribute("data-qd"));var cc=cart[qi];if(cc){cc.qty=Math.max(1,Math.min(20,cc.qty+(t.hasAttribute("data-qi")?1:-1)));saveCart();var sy=scrollY;route();scrollTo(0,sy)}return}
   if(t.hasAttribute("data-rm")){cart.splice(+t.getAttribute("data-rm"),1);saveCart();route();toast("Удалено из корзины");return}
-  if(t.id==="toS2"){grab();if(v1()){co.step=2;route()}else firstBad();return}
+  if(t.id==="toS2"){grab();if(v1()){co.step=2;ev("step2");route()}else firstBad();return}
   if(t.id==="backS1"){grab();co.step=1;route();return}
   if(t.id==="sheetClose"){$("#sheet").classList.add("hidden");return}
   if(t.id==="burger"){mOpen(!$("#mmenu").classList.contains("open"));return}
@@ -2560,7 +2564,7 @@ document.addEventListener("submit",function(e){
     var nh="#catalog"+(c==="all"?"":"/"+c);view.cat=c;if(location.hash!==nh)location.hash=nh;else route();return}
   if(e.target.id==="pForm"){e.preventDefault();add(e.target.getAttribute("data-id"),1,prodWish());return}
   if(e.target.id==="coForm"){e.preventDefault();if(co.sending)return;grab();
-    if(co.step===1){if(v1()){co.step=2;route()}else firstBad();return}
+    if(co.step===1){if(v1()){co.step=2;ev("step2");route()}else firstBad();return}
     if(!v2()){firstBad();return}
     co.sending=true;var sb=e.target.querySelector('[type="submit"]');if(sb){sb.disabled=true;sb.setAttribute("aria-busy","true")}
     var d=co.data,t=totals();

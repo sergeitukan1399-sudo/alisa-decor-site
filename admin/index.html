@@ -199,6 +199,28 @@ textarea.inp{min-height:84px;resize:vertical}
 .phbox img,.phbox canvas{width:100%;height:100%;display:block;object-fit:cover}
 .range{width:100%;accent-color:var(--acc)}
 @media (max-width:560px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.phedit{grid-template-columns:1fr}.phbox{max-width:260px}.pcnew{min-height:200px}}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpis .stat small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.sgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px}
+.chart{position:relative;height:220px;margin-top:6px}
+.chart svg{width:100%;height:100%;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;display:none;z-index:3}
+.hb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.hb .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .t{height:10px;border-radius:0 4px 4px 0;background:var(--soft-2);overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}
+.hb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb small{color:var(--muted);font-weight:600}
+.fn{display:flex;flex-direction:column;gap:8px}
+.fs{display:grid;grid-template-columns:170px 1fr 120px;gap:12px;align-items:center;font-size:14px}
+.fs .t{height:26px;background:var(--soft);border-radius:8px;overflow:hidden}
+.fs .t i{display:block;height:100%;background:var(--acc);border-radius:8px;min-width:3px}
+.fs b{font-variant-numeric:tabular-nums}
+.fs small{display:block;color:var(--muted);font-size:12px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+@media (max-width:1023px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:1fr}.fs{grid-template-columns:110px 1fr 84px;gap:8px;font-size:13px}.hb{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.hb .t{grid-column:1/-1;grid-row:2}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:var(--pill);padding:11px 20px;font-weight:700;font-size:14px;z-index:60;box-shadow:var(--shadow)}
 .load{color:var(--muted);padding:30px 0;text-align:center}
 
@@ -207,7 +229,7 @@ textarea.inp{min-height:84px;resize:vertical}
   .side{display:none}
   .main{padding:18px 16px 110px}
   .mtop{display:flex!important}
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--white);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--white);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;min-height:52px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:700;position:relative}
   .tabbar a.on{color:var(--acc)}
   .tabbar .cnt{position:absolute;top:0;left:calc(50% + 6px);background:var(--acc);color:#fff;border-radius:var(--pill);font-size:10px;padding:0 6px;font-weight:800}
@@ -254,6 +276,7 @@ var I={
  wa:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.3 2.3 2.2 4.2 4.5 4.5l1-1.2 2 .9c-.2 1-1 1.8-2 1.8A6 6 0 0 1 8.5 9.5c0-1 .8-1.8 1.8-2l.9 2z"/></svg>',
  vb:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c5 0 8.5 1.5 8.5 7.5S17 18 12 18l-3.5 3v-3.3C5 16.8 3.5 14.5 3.5 10.5 3.5 4.5 7 3 12 3z"/><path d="M12.5 7a3.5 3.5 0 0 1 3.5 3.5"/></svg>',
  box:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="5"/><circle cx="16.5" cy="10" r="4"/><path d="M9 13l-.5 2.5M16.5 14v2M8.5 15.5c0 2.5 2 3 3.5 5.5M16.5 16c0 2-1.5 3-3 5"/></svg>',
+ chart:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  out:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
 };
 var BN=0;function BALLOONF(){BN++;return BALLOON.replace(/"lg"/g,'"lg'+BN+'"').replace(/#lg\)/g,'#lg'+BN+')')}
@@ -295,7 +318,7 @@ function localStorageGet(k){try{return localStorage.getItem(k)||""}catch(e){retu
 function localStorageSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
 /* ---------- shell ---------- */
-var NAV=[["orders","Заказы",I.orders],["calendar","Календарь",I.cal],["products","Композиции",I.box],["clients","Клиенты",I.users],["messages","Сообщения",I.msg]];
+var NAV=[["orders","Заказы",I.orders,"Заказы"],["calendar","Календарь",I.cal,"Даты"],["products","Композиции",I.box,"Каталог"],["stats","Статистика",I.chart,"Отчёты"],["clients","Клиенты",I.users,"Клиенты"],["messages","Сообщения",I.msg,"Письма"]];
 function shell(){
   $("#root").innerHTML='<div class="app"><aside class="side"><a class="logo" href="#orders">'+BALLOONF()+'<div><b>Alisa Decor</b><small>CRM</small></div></a><nav class="nav" id="nav"></nav>'+
    '<div class="foot">Вы вошли как <b>'+esc(me.who)+'</b><br><a href="/" target="_blank" rel="noopener">Открыть сайт</a> · <button type="button" id="lo">Выйти</button></div></aside>'+
@@ -303,8 +326,8 @@ function shell(){
   $("#lo").addEventListener("click",function(){api("logout",{method:"POST"}).then(function(){me=null;login()})});
 }
 function navDraw(cur){var c={orders:(stats.by&&stats.by.new)||0,messages:stats.messages||0};
-  var h=NAV.map(function(n){return '<a href="#'+n[0]+'" class="'+(cur===n[0]?"on":"")+'"'+(cur===n[0]?' aria-current="page"':'')+'>'+n[2]+'<span>'+n[1]+'</span>'+(c[n[0]]?'<span class="cnt">'+c[n[0]]+'</span>':'')+'</a>'}).join("");
-  $("#nav").innerHTML=h;$("#tabbar").innerHTML=h;}
+  var mk=function(sh){return NAV.map(function(n){return '<a href="#'+n[0]+'" class="'+(cur===n[0]?"on":"")+'"'+(cur===n[0]?' aria-current="page"':'')+(sh?' aria-label="'+n[1]+'"':'')+'>'+n[2]+'<span>'+(sh?n[3]:n[1])+'</span>'+(c[n[0]]?'<span class="cnt">'+c[n[0]]+'</span>':'')+'</a>'}).join("")};
+  $("#nav").innerHTML=mk(false);$("#tabbar").innerHTML=mk(true);}
 function mtop(){return '<div class="mtop"><a class="logo" href="#orders">'+BALLOONF()+'<div><b>Alisa Decor</b><small>CRM · '+esc(me.who)+'</small></div></a><a class="ibtn" href="/" target="_blank" rel="noopener" aria-label="Открыть сайт">'+I.out+'</a></div>'}
 function loadStats(){return api("stats").then(function(j){if(j.ok)stats=j;return j})}
 
@@ -539,6 +562,66 @@ function removeBg(im,say){say("Готовим модель…");
       if(x1<=x0||y1<=y0)throw new Error("на фото не нашлась композиция");
       x.putImageData(d,0,0);var o=document.createElement("canvas");o.width=x1-x0+1;o.height=y1-y0+1;o.getContext("2d").drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o})})}
 
+
+/* ---------- статистика ---------- */
+var sp={k:"30"};
+function vStats(){
+  var t=today(),R={"7":[addD(t,-6),t,"7 дней"],"30":[addD(t,-29),t,"30 дней"],"month":[t.slice(0,8)+"01",t,"Этот месяц"],"90":[addD(t,-89),t,"90 дней"]},r=R[sp.k];
+  $("#main").innerHTML=mtop()+'<div class="top"><h1>Статистика</h1></div><div class="bar"><div class="chips" role="group" aria-label="Период">'+Object.keys(R).map(function(k){return '<button type="button" class="chip'+(sp.k===k?" on":"")+'" data-sp="'+k+'" aria-pressed="'+(sp.k===k)+'">'+R[k][2]+'</button>'}).join("")+'</div><span style="color:var(--muted);font-size:13.5px;margin-left:auto">'+esc(dObj(r[0]).toLocaleDateString("ru-RU"))+' — '+esc(dObj(r[1]).toLocaleDateString("ru-RU"))+'</span></div><div id="sb"><p class="load">Считаем…</p></div>';
+  $$("[data-sp]").forEach(function(b){b.addEventListener("click",function(){sp.k=b.getAttribute("data-sp");vStats()})});
+  api("report?from="+r[0]+"&to="+r[1]).then(function(j){var el=$("#sb");if(!el)return;if(!j.ok){el.innerHTML='<div class="empty"><b>Не удалось посчитать</b>'+esc(j.error||"")+'</div>';return}sDraw(j,r[0],r[1])})}
+function sDraw(j,from,to){
+  var live=j.orders.filter(function(o){return o.status!=="cancel"}),done=j.orders.filter(function(o){return o.status==="done"}),canc=j.orders.length-live.length;
+  var tot=function(o){return (+o.sum||0)+(+o.delivery_fee||0)},rev=done.reduce(function(s,o){return s+tot(o)},0),liveSum=live.reduce(function(s,o){return s+(+o.sum||0)},0);
+  var avg=live.length?Math.round(liveSum/live.length):0;
+  var kp=[["Выручка",lei(rev),"по выполненным заказам"],["Заказов",live.length,"без отменённых"+(live.length-done.length?" · в работе "+(live.length-done.length):"")],["Средний чек",lei(avg),"за композиции"],["Отмены",j.orders.length?Math.round(canc/j.orders.length*100)+"%":"—",canc+" "+pl(canc,["заказ","заказа","заказов"])],["Вернулись снова",j.clients?Math.round(j.repeat/j.clients*100)+"%":"—",j.repeat+" из "+j.clients+" клиентов"]];
+  var h='<div class="kpis">'+kp.map(function(k){return '<div class="stat"><span>'+k[0]+'</span><b>'+k[1]+'</b><small>'+esc(k[2])+'</small></div>'}).join("")+'</div>';
+  // выручка по дням / неделям (выполненные + в работе)
+  var days=Math.round((dObj(to)-dObj(from))/864e5)+1,week=days>45,buckets=[],idx={};
+  for(var d=from;d<=to;d=addD(d,week?7:1)){idx[d]=buckets.length;buckets.push({d:d,v:0,n:0})}
+  var bk=function(day){if(!week)return idx[day];var n=Math.floor((dObj(day)-dObj(from))/864e5/7);return n};
+  live.forEach(function(o){var i=bk(o.d);if(buckets[i]){buckets[i].v+=+o.sum||0;buckets[i].n++}});
+  h+='<div class="card"><h4>Сумма заказов по '+(week?"неделям":"дням")+'</h4><p style="font-size:13px;color:var(--muted);margin-top:-6px">Без отменённых, по дате праздника</p><div class="chart" id="sch"><div class="tip" id="stip"></div></div></div>';
+  // воронка
+  var E={};j.events.forEach(function(e){E[e.type]=(E[e.type]||0)+e.n});
+  var F=[["Зашли на сайт",E.visit||0],["Открыли композицию",E.view||0],["Положили в корзину",E.cart||0],["Начали оформление",E.checkout||0],["Перешли к доставке",E.step2||0],["Оформили заказ",j.site_orders]];
+  var fmax=Math.max(1,F[0][1]);
+  h+='<div class="sgrid"><div class="card"><h4>Воронка сайта</h4><div class="fn">'+F.map(function(f,i){var prev=i?F[i-1][1]:0;return '<div class="fs"><span>'+f[0]+'</span><div class="t"><i style="width:'+Math.max(0.5,f[1]/fmax*100).toFixed(1)+'%"></i></div><span><b>'+f[1]+'</b><small>'+(i&&prev?Math.round(f[1]/prev*100)+"% от пред.":i?"—":"визитов")+'</small></span></div>'}).join("")+'</div>'+
+    '<p class="note">Считаем обезличенно: каждое действие — один раз за визит. Данные копятся с момента включения статистики.</p></div>';
+  // источники
+  var S={};live.forEach(function(o){var k=o.source||"other";S[k]=S[k]||{n:0,v:0};S[k].n++;S[k].v+=+o.sum||0});
+  var sk=Object.keys(S).sort(function(a,b){return S[b].n-S[a].n}),smax=Math.max(1,sk.length?S[sk[0]].n:1);
+  h+='<div class="card"><h4>Откуда заказы</h4>'+(sk.length?sk.map(function(k){return '<div class="hb"><span class="l">'+esc(SOURCES[k]||k)+'</span><div class="t"><i style="width:'+(S[k].n/smax*100).toFixed(1)+'%"></i></div><b>'+S[k].n+' <small>· '+lei(S[k].v)+'</small></b></div>'}).join(""):'<p style="color:var(--muted)">Заказов за период нет</p>')+'</div></div>';
+  // топ композиций и категорий
+  var PM={};j.products.forEach(function(p){PM[p.id]=p});
+  var T={},C={};live.forEach(function(o){o.items.forEach(function(it){var k=it.id||it.name;T[k]=T[k]||{name:(PM[it.id]&&PM[it.id].name)||it.name,q:0,v:0};T[k].q+=it.qty||1;T[k].v+=+it.sum||0;
+    var c=PM[it.id]?PM[it.id].cat:"";if(c){C[c]=C[c]||{q:0,v:0};C[c].q+=it.qty||1;C[c].v+=+it.sum||0}})});
+  var tk=Object.keys(T).sort(function(a,b){return T[b].q-T[a].q||T[b].v-T[a].v}).slice(0,8),tmax=Math.max(1,tk.length?T[tk[0]].q:1);
+  var ck=Object.keys(C).sort(function(a,b){return C[b].v-C[a].v}),cmax=Math.max(1,ck.length?C[ck[0]].v:1);
+  h+='<div class="sgrid"><div class="card"><h4>Что покупают</h4>'+(tk.length?tk.map(function(k){return '<div class="hb"><span class="l" title="'+esc(T[k].name)+'">'+esc(T[k].name)+'</span><div class="t"><i style="width:'+(T[k].q/tmax*100).toFixed(1)+'%"></i></div><b>'+T[k].q+' шт <small>· '+lei(T[k].v)+'</small></b></div>'}).join(""):'<p style="color:var(--muted)">Пока нет данных</p>')+'</div>';
+  h+='<div class="card"><h4>Категории</h4>'+(ck.length?ck.map(function(k){return '<div class="hb"><span class="l">'+esc(j.cats[k]||k)+'</span><div class="t"><i style="width:'+(C[k].v/cmax*100).toFixed(1)+'%"></i></div><b>'+lei(C[k].v)+'</b></div>'}).join(""):'<p style="color:var(--muted)">Пока нет данных</p>')+'</div></div>';
+  // смотрят, но не берут
+  var V={},A={};j.events.forEach(function(e){if(e.type==="view"&&e.pid)V[e.pid]=(V[e.pid]||0)+e.n;if(e.type==="cart"&&e.pid)A[e.pid]=(A[e.pid]||0)+e.n});
+  var vk=Object.keys(V).filter(function(k){return PM[k]}).sort(function(a,b){return V[b]-V[a]}).slice(0,8),vmax=Math.max(1,vk.length?V[vk[0]]:1);
+  h+='<div class="card" style="margin-top:16px"><h4>Что смотрят чаще всего</h4>'+(vk.length?vk.map(function(k){var a=A[k]||0;return '<div class="hb"><span class="l">'+esc(PM[k].name)+'</span><div class="t"><i style="width:'+(V[k]/vmax*100).toFixed(1)+'%"></i></div><b>'+V[k]+' <small>· в корзину '+(V[k]?Math.round(a/V[k]*100):0)+'%</small></b></div>'}).join("")+'<p class="note">Если композицию много смотрят, но редко кладут в корзину — стоит проверить цену, фото или описание.</p>':'<p style="color:var(--muted)">Данные появятся, когда посетители начнут открывать композиции.</p>')+'</div>';
+  $("#sb").innerHTML=h;
+  // bar chart (one series, accent, rounded data-end, 2px gaps, hover tooltip)
+  var box=$("#sch"),W=box.clientWidth,H=220,pl_=52,pb=26,pt=8,mx=Math.max.apply(null,buckets.map(function(b){return b.v}).concat([1]));
+  var step=Math.pow(10,Math.floor(Math.log10(mx))),nice=Math.ceil(mx/step)*step;if(nice/step>6)step*=2;nice=Math.ceil(mx/step)*step;
+  var n=buckets.length,bw=(W-pl_)/n,svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Сумма заказов по '+(week?"неделям":"дням")+'">';
+  for(var g=0;g<=nice;g+=step){var y=pt+(H-pt-pb)*(1-g/nice);svg+='<line x1="'+pl_+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#ECE8F2" stroke-width="1"/><text x="'+(pl_-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#6E6A82">'+(g>=1000?(g/1000)+"k":g)+'</text>'}
+  var every=Math.ceil(n/(W<500?5:9));
+  buckets.forEach(function(b,i){var x=pl_+i*bw+1,w=Math.max(2,bw-2),hh=(H-pt-pb)*(b.v/nice),y=H-pb-hh,r=Math.min(4,w/2,hh);
+    if(hh>0)svg+='<path d="M'+x+','+(H-pb)+'V'+(y+r)+'Q'+x+','+y+' '+(x+r)+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(H-pb)+'Z" fill="#6B4BD8"/>';
+    svg+='<rect x="'+(pl_+i*bw)+'" y="'+pt+'" width="'+bw+'" height="'+(H-pt-pb)+'" fill="transparent" data-i="'+i+'"/>';
+    if(i%every===0)svg+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="#6E6A82">'+dObj(b.d).getDate()+' '+MON[dObj(b.d).getMonth()]+'</text>'});
+  svg+='<line x1="'+pl_+'" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="#D9D3E6" stroke-width="1"/></svg>';
+  box.insertAdjacentHTML("beforeend",svg);
+  var tip=$("#stip");$$("#sch rect[data-i]").forEach(function(rc){var show=function(){var b=buckets[+rc.getAttribute("data-i")],x=+rc.getAttribute("x")+bw/2;
+      tip.innerHTML=(week?"Неделя с ":"")+esc(dateLong(b.d))+'<br><b>'+lei(b.v)+'</b> · '+b.n+' '+pl(b.n,["заказ","заказа","заказов"]);tip.style.left=Math.min(W-70,Math.max(70,x))+"px";tip.style.top=Math.max(40,(H-pb)-(H-pt-pb)*(b.v/nice))+"px";tip.style.display="block";rc.setAttribute("fill","rgba(107,75,216,.06)")},
+    hide=function(){tip.style.display="none";rc.setAttribute("fill","transparent")};rc.addEventListener("mouseenter",show);rc.addEventListener("mouseleave",hide);rc.addEventListener("click",show)});
+}
+
 /* ---------- clients ---------- */
 var cq="";
 function vClients(){
@@ -581,9 +664,9 @@ function route(){if(!me)return;
     if(v==="order")vOrder(arg);else if(v==="new")vNew();else if(v==="product")vProduct(arg);else vClient(arg);return}
   $("#ov").innerHTML="";
   if(!views[v])v="orders";cur=v;navDraw(v);views[v](arg);window.scrollTo(0,0);
-  document.title={orders:"Заказы",calendar:"Календарь",products:"Композиции",clients:"Клиенты",messages:"Сообщения"}[v]+" · CRM Alisa Decor";
+  document.title={orders:"Заказы",calendar:"Календарь",products:"Композиции",stats:"Статистика",clients:"Клиенты",messages:"Сообщения"}[v]+" · CRM Alisa Decor";
 }
-var views={orders:vOrders,calendar:vCalendar,products:vProducts,clients:vClients,messages:vMessages};
+var views={orders:vOrders,calendar:vCalendar,products:vProducts,stats:vStats,clients:vClients,messages:vMessages};
 window.addEventListener("hashchange",route);
 function boot(){shell();var dl=document.createElement("datalist");dl.id="towns";dl.innerHTML=TOWNS.map(function(t){return '<option value="'+esc(t)+'">'}).join("");document.body.appendChild(dl);
   loadStats().then(function(j){if(!j.ok&&j.error==="db_missing"){$("#main").innerHTML='<div class="empty" style="margin-top:40px"><b>База заказов ещё не подключена</b>Она создастся автоматически после следующего деплоя на Cloudflare.</div>';return}

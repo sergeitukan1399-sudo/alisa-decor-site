@@ -3,6 +3,7 @@ import { onRequest as order } from '../functions/api/order.js';
 import { onRequest as tg } from '../functions/api/tg.js';
 import { onRequest as admin } from '../functions/api/admin.js';
 import { catalog, image } from '../functions/api/catalog.js';
+import { ev } from '../functions/api/ev.js';
 import { db, tgApi, localDate, esc, lei, STATUS } from '../functions/api/db.js';
 
 async function morning(env) {
@@ -31,6 +32,7 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/order') return order({ request, env, ctx });
     if (pathname === '/api/tg') return tg({ request, env, ctx });
+    if (pathname === '/api/ev') return ev({ request, env, ctx });
     if (pathname === '/api/catalog') return catalog({ request, env, ctx });
     if (pathname.startsWith('/api/img/')) return image({ request, env, ctx });
     if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) return admin({ request, env, ctx });
