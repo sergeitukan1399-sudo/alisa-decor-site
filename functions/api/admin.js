@@ -18,7 +18,7 @@ async function session(request, env) {
   if (!exp || !sig || Date.now() > +exp) return null;
   return eq(sig, await hmac(pw, exp + '.' + who)) ? { who: decodeURIComponent(atob(who || '')) || 'Админ' } : null;
 }
-const FLUX_PROMPT = 'Edit image 1. Keep the balloon arrangement exactly as it is: the same balloons, the same number of balloons, the same colors, shapes, sizes and positions, the same ribbons, bows, weights, boxes and foil figures, and the same text, letters and numbers on the balloons. Do not redraw or restyle the arrangement. Replace only the background: remove the room, walls, floor, furniture and any objects, and put the arrangement on a seamless matte light gray studio backdrop, color #C9C9CC, with no visible horizon line, exactly like the background, brightness and lighting of image 2. Soft diffused studio light. A very soft, subtle shadow of the whole arrangement on the backdrop, slightly to the right, and small soft contact shadows on the floor under the weights. The arrangement is centered horizontally and fully visible, nothing is cropped, with empty gray background around it on all sides. Do not copy any objects from image 2. Photorealistic product photo for an online shop.';
+const FLUX_PROMPT = 'Change only the background of this photo. Keep the balloon arrangement from this photo exactly as it is: the same balloons, the same number of balloons, the same colors, shapes, sizes and positions, the same ribbons, bows, weights, boxes and foil figures, and the same text, letters and numbers on the balloons. Do not replace, redraw or restyle the arrangement and do not add any new balloons or objects. Remove the room, walls, doors, floor, furniture and all other objects behind the arrangement. New background: a seamless matte light gray studio backdrop, color #C9C9CC, even and clean, with no visible horizon line. Soft diffused studio light, a very soft subtle shadow of the arrangement on the backdrop and small soft contact shadows under the weights. The whole arrangement stays fully visible in the center of the frame with empty gray space around it. Photorealistic product photo.';
 const dateOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
 const int = v => (v === '' || v == null) ? null : Math.max(0, Math.round(Number(v) || 0));
 
@@ -253,7 +253,6 @@ export async function onRequest({ request, env }) {
     const form = new FormData();
     form.append('prompt', FLUX_PROMPT);
     form.append('input_image_0', new Blob([buf], { type: 'image/jpeg' }));
-    try { const ref = await env.ASSETS.fetch(new Request(url.origin + '/admin/ref-bg-512.jpg')); if (ref.ok) form.append('input_image_1', new Blob([await ref.arrayBuffer()], { type: 'image/jpeg' })); } catch (e) { }
     form.append('width', '928'); form.append('height', '1024');
     const fr = new Response(form);
     let out;
