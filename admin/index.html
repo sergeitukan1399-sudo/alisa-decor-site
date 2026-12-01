@@ -481,7 +481,7 @@ function pForm(p,isNew){
    '<div class="card"><h4>Фото</h4><div class="phedit"><div class="phbox" id="phb">'+(p.photo?'<img src="'+esc(phSrc(p.photo))+'" alt="">':'Фото пока нет')+'</div>'+
     '<div><input type="file" id="pfile" accept="image/*" class="hidden"><button type="button" class="btn soft" id="ppick">'+(p.photo?'Заменить фото':'Выбрать фото')+'</button>'+
     '<p style="font-size:13px;color:var(--muted);margin-top:8px">Лучше вертикальное фото на однотонном фоне. Карточка на сайте почти квадратная, как в превью.</p>'+
-    '<div id="pbg" class="hidden" style="margin-top:12px"><button type="button" class="btn sm" id="pai">✨ Сделать фон как в каталоге</button> <button type="button" class="btn sm soft" id="ppol">✨ Вариант Pollinations</button> <button type="button" class="btn sm line" id="prm">Вырезать без ИИ</button> <button type="button" class="btn sm line hidden" id="pundo">Вернуть исходный фон</button><p id="pbgs" style="font-size:13px;color:var(--muted);margin-top:6px" role="status"></p></div><div id="padj" class="hidden" style="margin-top:12px"><div class="opts" style="margin-bottom:10px"><label class="opt"><input type="radio" name="pm" value="contain" checked><span>Целиком, серый фон</span></label><label class="opt"><input type="radio" name="pm" value="cover"><span>Заполнить карточку</span></label></div>'+
+    '<div id="pbg" class="hidden" style="margin-top:12px"><button type="button" class="btn sm" id="pisn">✨ Сделать фон как в каталоге</button><details style="margin-top:8px" id="palt"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)">Другие способы</summary><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm soft" id="pai">ИИ FLUX (перерисовывает)</button><button type="button" class="btn sm soft" id="ppol">ИИ Pollinations</button><button type="button" class="btn sm line" id="prm">Вырезать на сервере</button></div></details> <button type="button" class="btn sm line hidden" id="pundo">Вернуть исходный фон</button><p id="pbgs" style="font-size:13px;color:var(--muted);margin-top:6px" role="status"></p></div><div id="padj" class="hidden" style="margin-top:12px"><div class="opts" style="margin-bottom:10px"><label class="opt"><input type="radio" name="pm" value="contain" checked><span>Целиком, серый фон</span></label><label class="opt"><input type="radio" name="pm" value="cover"><span>Заполнить карточку</span></label></div>'+
     '<div class="f"><label for="ppos">Сдвиг кадра</label><input class="range" type="range" id="ppos" min="0" max="100" value="50"></div><div class="f"><label for="pzoom">Масштаб</label><input class="range" type="range" id="pzoom" min="100" max="200" value="100"></div></div><details style="margin-top:12px"><summary style="cursor:pointer;font-size:13.5px;font-weight:700;color:var(--ink-2)">Если не получилось — сделать в ChatGPT вручную</summary><div style="margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--soft)"><button type="button" class="btn sm" id="pgpt" style="background:#10A37F">Сделать фон в ChatGPT</button> <button type="button" class="btn sm line" id="pref">Скопировать образец фона</button> <a class="btn sm line" href="/admin/ref-bg.jpg" download="obrazec-fona.jpg">Скачать образец</a><p id="pgpts" style="font-size:13px;color:var(--ink-2);margin-top:8px">Откроется ChatGPT с готовым промптом, фото скопируется. В чате: 1) Ctrl+V — вставить фото; 2) вернуться сюда, нажать «Скопировать образец фона» и снова Ctrl+V в чате; 3) отправить. Готовую картинку скачайте и загрузите сюда через «Выбрать фото» — цвет фона подгонится под каталог автоматически.</p></div></details></div></div></div>'+
    '<div class="card"><h4>Описание</h4><div class="f"><label for="pn">Название</label><input class="inp" id="pn" value="'+esc(p.name)+'" placeholder="Например: Коробка-сюрприз «Щенячий патруль»"></div>'+
     '<div class="grid2" style="margin-top:12px"><div class="f"><label for="pp">Цена, лей</label><input class="inp" id="pp" type="number" min="0" inputmode="numeric" value="'+esc(p.price)+'"></div><div class="f"><label for="pc">Категория</label><select class="inp" id="pc">'+catOpts+'</select></div></div>'+
@@ -512,7 +512,7 @@ function pForm(p,isNew){
     $("#phb").innerHTML="";$("#phb").appendChild(c);
     c.toBlob(function(b){if(b&&b.type==="image/webp"){blob=b}else c.toBlob(function(b2){blob=b2},"image/jpeg",.88)},"image/webp",.86)}
   $("#pfile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();
-    im.onload=function(){var fx=matchBg(im);if(fx){im=fx.c;$("#pbgs").textContent=""}img=im;orig=im;src0=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pai").classList.remove("hidden");$("#ppol").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent=fx?[fx.center?"Композиция выставлена по центру с полями":"",fx.color?"цвет фона подогнан под каталог ("+(fx.d>0?"было темнее":"было светлее")+")":""].filter(Boolean).join(", ").replace(/^ц/,"Ц")+".":"";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
+    im.onload=function(){var fx=matchBg(im);if(fx){im=fx.c;$("#pbgs").textContent=""}img=im;orig=im;src0=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pai").classList.remove("hidden");$("#ppol").classList.remove("hidden");$("#pisn").classList.remove("hidden");$("#palt").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent=fx?[fx.center?"Композиция выставлена по центру с полями":"",fx.color?"цвет фона подогнан под каталог ("+(fx.d>0?"было темнее":"было светлее")+")":""].filter(Boolean).join(", ").replace(/^ц/,"Ц")+".":"";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
     im.onerror=function(){$("#perr").textContent="Не получилось открыть это фото. Попробуйте JPG или PNG."};im.src=u});
 
 
@@ -531,16 +531,22 @@ function pForm(p,isNew){
 
   function genRun(b,fn,label){var st=$("#pbgs");$$("#pai,#ppol,#prm").forEach(function(x){x.disabled=true});st.textContent=label;
     fn(src0).then(function(im2){var fx=matchBg(im2);img=fx?fx.c:im2;orig=img;cut=false;edgeC=null;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
-      $$("#pai,#ppol,#prm").forEach(function(x){x.disabled=false;x.classList.add("hidden")});$("#pundo").classList.remove("hidden");
+      $$("#pai,#ppol,#prm,#pisn").forEach(function(x){x.disabled=false;x.classList.add("hidden")});$("#palt").classList.add("hidden");$("#pundo").classList.remove("hidden");
       st.innerHTML="<b>Готово"+(im2.model?" ("+im2.model+")":"")+".</b> Проверьте надписи и мелкие детали — ИИ иногда их меняет. Не понравилось — «Вернуть исходный фон» и попробуйте ещё раз или другой вариант."})
      .catch(function(e){$$("#pai,#ppol,#prm").forEach(function(x){x.disabled=false});st.textContent="Не получилось: "+e.message})}
   $("#ppol").addEventListener("click",function(){genRun(this,polBg,"Pollinations делает фон… (20–60 секунд)")});
   $("#pai").addEventListener("click",function(){genRun(this,aiBg,"Делаем фон как в каталоге… (10–30 секунд)")});
+
+  $("#pisn").addEventListener("click",function(){var b=this,st=$("#pbgs");$$("#pisn,#pai,#ppol,#prm").forEach(function(x){x.disabled=true});
+    isnetCut(src0,function(t){st.textContent=t}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
+      $$("#pisn,#pai,#ppol,#prm").forEach(function(x){x.disabled=false});b.classList.add("hidden");$("#palt").classList.add("hidden");$("#pundo").classList.remove("hidden");
+      st.innerHTML="<b>Готово.</b> Композиция ваша, без перерисовки: вырезана и поставлена на фон каталога с тенями. Если где-то осталось лишнее или срезало ленту — «Вернуть исходный фон» и попробуйте «Другие способы»."})
+     .catch(function(e){$$("#pisn,#pai,#ppol,#prm").forEach(function(x){x.disabled=false});st.textContent="Не получилось: "+(e&&e.message||e)+". Попробуйте в Chrome на компьютере или «Другие способы»."})});
   $("#prm").addEventListener("click",function(){var b=this,st=$("#pbgs");b.disabled=true;
     var serr="";serverBg(src0,function(t){st.textContent=t}).catch(function(e){serr=e.message;st.textContent="Сервер не смог ("+e.message+"), пробуем на этом устройстве…";return removeBg(src0,function(t){st.textContent=t})}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
       b.disabled=false;b.classList.add("hidden");$("#pundo").classList.remove("hidden");st.textContent="Готово. Проверьте края: если что-то срезало — верните исходный фон."})
      .catch(function(e){b.disabled=false;st.textContent="Не получилось убрать фон. Сервер: "+(serr||"—")+". На устройстве: "+(e&&e.message||e)+"."})});
-  $("#pundo").addEventListener("click",function(){img=src0;orig=src0;cut=false;edgeC=null;render();this.classList.add("hidden");$("#prm").classList.remove("hidden");$("#pai").classList.remove("hidden");$("#ppol").classList.remove("hidden");$("#pbgs").textContent=""});
+  $("#pundo").addEventListener("click",function(){img=src0;orig=src0;cut=false;edgeC=null;render();this.classList.add("hidden");$("#prm").classList.remove("hidden");$("#pai").classList.remove("hidden");$("#ppol").classList.remove("hidden");$("#pisn").classList.remove("hidden");$("#palt").classList.remove("hidden");$("#pbgs").textContent=""});
   $$('input[name="pm"]').forEach(function(r){r.addEventListener("change",function(){mode=r.value;render()})});
   $("#ppos").addEventListener("input",function(e){pos=+e.target.value;render()});
   $("#pzoom").addEventListener("input",function(e){zoom=+e.target.value;render()});
@@ -646,17 +652,19 @@ function sDraw(j,from,to){
 
 /* вырезание фона на сервере: Cloudflare Workers AI (Bria RMBG 2.0), исходные пиксели не перерисовываются */
 
+var cleanLo=124,cleanHi=220,cleanIsl=0.015;
 /* чистка маски: убираем полупрозрачные остатки фона и мелкие островки, края делаем аккуратными */
 function cleanCut(c){var x=c.getContext("2d"),W=c.width,H=c.height,id=x.getImageData(0,0,W,H),d=id.data,i,a;
-  var lo=124,hi=220;for(i=3;i<d.length;i+=4){a=d[i];d[i]=a<=lo?0:a>=hi?255:Math.round((a-lo)/(hi-lo)*255)}
+  var lo=cleanLo,hi=cleanHi;for(i=3;i<d.length;i+=4){a=d[i];d[i]=a<=lo?0:a>=hi?255:Math.round((a-lo)/(hi-lo)*255)}
   var k=Math.max(1,Math.ceil(Math.max(W,H)/360)),w=Math.ceil(W/k),h=Math.ceil(H/k),m=new Uint8Array(w*h),lab=new Int32Array(w*h),sizes=[0],tot=0;
   for(var y=0;y<H;y+=k)for(var xx=0;xx<W;xx+=k){if(d[(y*W+xx)*4+3]>128){m[(y/k|0)*w+(xx/k|0)]=1}}
   for(i=0;i<w*h;i++)if(m[i])tot++;
-  var st=[];for(i=0;i<w*h;i++){if(!m[i]||lab[i])continue;var L=sizes.length,n=0;st.push(i);lab[i]=L;
-    while(st.length){var p=st.pop();n++;var px=p%w,py=(p/w)|0;
+  var st=[],cxs=[0],mnx=[0],mxx=[0];for(i=0;i<w*h;i++){if(!m[i]||lab[i])continue;var L=sizes.length,n=0,sx=0,ax=w,bx=0;st.push(i);lab[i]=L;
+    while(st.length){var p=st.pop();n++;var px=p%w,py=(p/w)|0;sx+=px;if(px<ax)ax=px;if(px>bx)bx=px;
       for(var dy2=-1;dy2<=1;dy2++)for(var dx2=-1;dx2<=1;dx2++){var qx=px+dx2,qy=py+dy2;if(qx<0||qy<0||qx>=w||qy>=h)continue;var q=qy*w+qx;if(m[q]&&!lab[q]){lab[q]=L;st.push(q)}}}
-    sizes.push(n)}
-  var keep=sizes.map(function(n){return n>=Math.max(6,tot*0.015)});
+    sizes.push(n);cxs.push(sx/n);mnx.push(ax);mxx.push(bx)}
+  var big=1;for(i=2;i<sizes.length;i++)if(sizes[i]>sizes[big])big=i;
+  var keep=sizes.map(function(n,j){if(!j)return false;if(j===big)return true;if(n>=tot*0.015&&mnx[j]>1&&mxx[j]<w-2)return true;if(n<Math.max(6,tot*cleanIsl))return false;if(j!==big&&(mnx[j]<=1||mxx[j]>=w-2))return false;return cxs[j]>=mnx[big]-w*.03&&cxs[j]<=mxx[big]+w*.03});
   for(var y2=0;y2<H;y2++)for(var x2=0;x2<W;x2++){var j=(y2*W+x2)*4;if(!d[j+3])continue;var cy=Math.min(h-1,y2/k|0),cx=Math.min(w-1,x2/k|0),l=lab[cy*w+cx];
     if(!l){var f=0;for(var oy=-1;oy<=1&&!f;oy++)for(var ox=-1;ox<=1;ox++){var yy=cy+oy,xq=cx+ox;if(yy>=0&&xq>=0&&yy<h&&xq<w&&lab[yy*w+xq]){f=lab[yy*w+xq];break}}l=f}
     if(!l||!keep[l])d[j+3]=0}
@@ -749,6 +757,40 @@ function polBg(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height
   return new Promise(function(res){c.toBlob(res,"image/jpeg",.9)}).then(function(b){return fetch("/api/admin/pollinations",{method:"POST",headers:{"Content-Type":"image/jpeg"},body:b,credentials:"same-origin"})})
    .then(function(r){var ct=r.headers.get("Content-Type")||"";model=r.headers.get("X-Model")||"";if(!r.ok||ct.indexOf("image/")!==0)return r.json().catch(function(){return {}}).then(function(j){throw new Error(j.error||("ошибка "+r.status))});return r.blob()})
    .then(function(b){return new Promise(function(res,rej){var i=new Image();i.onload=function(){i.model="Pollinations · "+model;res(i)};i.onerror=function(){rej(new Error("не открылся результат"))};i.src=URL.createObjectURL(b)})})}
+
+
+/* ---------- вырезание фона прямо в браузере: модель ISNet (та же, что у студии), файлы лежат на нашем сайте ---------- */
+var ISN=null,ISN_PARTS=8,ISN_CACHE="alisa-isnet-v1";
+function isnetLoad(say){if(ISN)return ISN;
+  ISN=(async function(){
+    var ort=await import("/admin/ort/ort.wasm.bundle.min.mjs");ort.env.wasm.wasmPaths="/admin/ort/";
+    ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
+    var buf=null,cache=null;try{cache=await caches.open(ISN_CACHE);var hit=await cache.match("/admin/models/isnet.onnx");if(hit)buf=new Uint8Array(await hit.arrayBuffer())}catch(e){}
+    if(!buf){var parts=[],got=0,total=178648008;
+      for(var i=0;i<ISN_PARTS;i++){var r=await fetch("/admin/models/isnet.onnx.part"+i);if(!r.ok)throw new Error("не загрузилась модель ("+r.status+")");
+        var rd=r.body.getReader(),ch=[];for(;;){var x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;say("Загружаем модель: "+Math.round(got/total*100)+"% из 179 МБ. Это один раз — дальше будет быстро.")}
+        parts.push(new Blob(ch))}
+      buf=new Uint8Array(await new Blob(parts).arrayBuffer());
+      try{if(cache)await cache.put("/admin/models/isnet.onnx",new Response(buf))}catch(e){}}
+    say("Запускаем модель…");
+    var sess=await ort.InferenceSession.create(buf,{executionProviders:["wasm"],graphOptimizationLevel:"all"});
+    return {ort:ort,sess:sess}})();
+  ISN.catch(function(){ISN=null});return ISN}
+async function isnetCut(im,say){var M=await isnetLoad(say);say("Вырезаем композицию… (10–40 секунд)");
+  await new Promise(function(r){setTimeout(r,30)});
+  var S=1024,c=document.createElement("canvas");c.width=S;c.height=S;var x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(im,0,0,S,S);
+  var d=x.getImageData(0,0,S,S).data,mx=1;for(var i=0;i<d.length;i+=4){if(d[i]>mx)mx=d[i];if(d[i+1]>mx)mx=d[i+1];if(d[i+2]>mx)mx=d[i+2]}
+  var f=new Float32Array(3*S*S),n=S*S;for(i=0;i<n;i++){f[i]=d[i*4]/mx-.5;f[n+i]=d[i*4+1]/mx-.5;f[2*n+i]=d[i*4+2]/mx-.5}
+  var out=await M.sess.run({input_image:new M.ort.Tensor("float32",f,[1,3,S,S])});var o=out[M.sess.outputNames[0]].data,lo=Infinity,hi=-Infinity;
+  for(i=0;i<n;i++){if(o[i]<lo)lo=o[i];if(o[i]>hi)hi=o[i]}
+  var mc=document.createElement("canvas");mc.width=S;mc.height=S;var mxc=mc.getContext("2d"),md=mxc.createImageData(S,S);
+  for(i=0;i<n;i++){var v=(o[i]-lo)/(hi-lo||1)*255;md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=255;md.data[i*4+3]=v}mxc.putImageData(md,0,0);
+  var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,2000/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);
+  var r=document.createElement("canvas");r.width=W;r.height=H;var rx=r.getContext("2d",{willReadFrequently:true});rx.imageSmoothingQuality="high";rx.drawImage(mc,0,0,W,H);
+  var a=rx.getImageData(0,0,W,H).data;rx.clearRect(0,0,W,H);rx.drawImage(im,0,0,W,H);var id=rx.getImageData(0,0,W,H),p=id.data;
+  for(i=3;i<p.length;i+=4){var al=a[i];p[i]=al<30?0:al>220?255:Math.round((al-30)/190*255)}
+  rx.putImageData(id,0,0);return cropAlpha(cleanCutLite(r))}
+function cleanCutLite(c){cleanLo=40;cleanHi=230;cleanIsl=0.002;try{return cleanCut(c)}finally{cleanLo=124;cleanHi=220;cleanIsl=0.015}}
 
 /* ---------- clients ---------- */
 var cq="";

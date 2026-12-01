@@ -14,7 +14,16 @@
 /index.html
   Cache-Control: no-cache
 
-/admin/*
+/admin/
   Cache-Control: no-cache
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
+/admin/index.html
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+
+/admin/models/*
+  Cache-Control: public, max-age=31536000, immutable
+/admin/ort/*
+  Cache-Control: public, max-age=604800
