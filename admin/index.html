@@ -516,7 +516,7 @@ function pForm(p,isNew){
     im.onerror=function(){$("#perr").textContent="Не получилось открыть это фото. Попробуйте JPG или PNG."};im.src=u});
 
   $("#prm").addEventListener("click",function(){var b=this,st=$("#pbgs");b.disabled=true;
-    removeBg(orig,function(t){st.textContent=t}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
+    serverBg(orig,function(t){st.textContent=t}).catch(function(e){st.textContent="Сервер не смог ("+e.message+"), пробуем на этом устройстве…";return removeBg(orig,function(t){st.textContent=t})}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
       b.disabled=false;b.classList.add("hidden");$("#pundo").classList.remove("hidden");st.textContent="Готово. Проверьте края: если что-то срезало — верните исходный фон."})
      .catch(function(e){b.disabled=false;st.textContent="Не получилось убрать фон: "+(e&&e.message||e)+". Попробуйте на компьютере в Chrome."})});
   $("#pundo").addEventListener("click",function(){img=orig;cut=false;render();this.classList.add("hidden");$("#prm").classList.remove("hidden");$("#pbgs").textContent=""});
@@ -621,6 +621,20 @@ function sDraw(j,from,to){
       tip.innerHTML=(week?"Неделя с ":"")+esc(dateLong(b.d))+'<br><b>'+lei(b.v)+'</b> · '+b.n+' '+pl(b.n,["заказ","заказа","заказов"]);tip.style.left=Math.min(W-70,Math.max(70,x))+"px";tip.style.top=Math.max(40,(H-pb)-(H-pt-pb)*(b.v/nice))+"px";tip.style.display="block";rc.setAttribute("fill","rgba(107,75,216,.06)")},
     hide=function(){tip.style.display="none";rc.setAttribute("fill","transparent")};rc.addEventListener("mouseenter",show);rc.addEventListener("mouseleave",hide);rc.addEventListener("click",show)});
 }
+
+
+/* вырезание фона на сервере: Cloudflare Workers AI (Bria RMBG 2.0), исходные пиксели не перерисовываются */
+function cropAlpha(c){var x=c.getContext("2d"),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,x0=W,y0=H,x1=0,y1=0;
+  for(var y=0;y<H;y++)for(var i=0;i<W;i++){if(d[(y*W+i)*4+3]>60){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<=x0||y1<=y0)throw new Error("на фото не нашлась композиция");
+  var o=document.createElement("canvas");o.width=x1-x0+1;o.height=y1-y0+1;o.getContext("2d").drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+function serverBg(im,say){say("Убираем фон на сервере… (5–20 секунд)");
+  var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,2000/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  return new Promise(function(res){c.toBlob(res,"image/jpeg",.92)}).then(function(b){return fetch("/api/admin/bg",{method:"POST",headers:{"Content-Type":"image/jpeg"},body:b,credentials:"same-origin"})})
+   .then(function(r){var ct=r.headers.get("Content-Type")||"";if(!r.ok||ct.indexOf("image/")!==0)return r.json().catch(function(){return {}}).then(function(j){throw new Error(j.error||("ошибка "+r.status))});return r.blob()})
+   .then(function(b){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("не открылся результат"))};i.src=URL.createObjectURL(b)})})
+   .then(function(i){var o=document.createElement("canvas");o.width=i.naturalWidth;o.height=i.naturalHeight;o.getContext("2d").drawImage(i,0,0);return cropAlpha(o)})}
 
 /* ---------- clients ---------- */
 var cq="";

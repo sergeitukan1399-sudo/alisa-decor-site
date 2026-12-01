@@ -217,6 +217,25 @@ export async function onRequest({ request, env }) {
     }
     return json({ ok: true, product: productOut(p) });
   }
+  // ---- вырезание фона на сервере (Cloudflare Workers AI, модель Bria RMBG 2.0)
+  if (path === 'bg' && method === 'POST') {
+    if (!env.AI) return json({ ok: false, error: 'ai_missing' }, 503);
+    const buf = new Uint8Array(await request.arrayBuffer());
+    if (!(buf[0] === 0xFF && buf[1] === 0xD8) || buf.length > 4000000) return json({ ok: false, error: 'Нужен JPG до 4 МБ' }, 400);
+    let b64 = ''; for (let i = 0; i < buf.length; i += 0x8000) b64 += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    let out;
+    try { out = await env.AI.run('bria/remove-background', { image: 'data:image/jpeg;base64,' + btoa(b64) }); }
+    catch (e) { return json({ ok: false, error: 'ai: ' + (e && e.message || e) }, 502); }
+    const res = out && (out.result || out);
+    const imgUrl = res && (res.image || res.image_url || (res.images && res.images[0]));
+    if (out instanceof ReadableStream || out instanceof ArrayBuffer || out instanceof Uint8Array) return new Response(out, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } });
+    if (typeof imgUrl === 'string' && imgUrl.startsWith('data:image')) { const bin = atob(imgUrl.split(',')[1]); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(u, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } }); }
+    if (typeof imgUrl !== 'string' || !/^https:\/\//.test(imgUrl)) return json({ ok: false, error: 'ai: unexpected response ' + JSON.stringify(out).slice(0, 200) }, 502);
+    const r = await fetch(imgUrl);
+    if (!r.ok) return json({ ok: false, error: 'ai: download ' + r.status }, 502);
+    return new Response(r.body, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'image/png', 'Cache-Control': 'no-store' } });
+  }
+
   if (path === 'upload' && method === 'POST') {
     const type = (request.headers.get('Content-Type') || '').split(';')[0];
     const buf = new Uint8Array(await request.arrayBuffer());
