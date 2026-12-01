@@ -480,7 +480,7 @@ function pForm(p,isNew){
   $("#ov .sb").innerHTML=
    '<div class="card"><h4>Фото</h4><div class="phedit"><div class="phbox" id="phb">'+(p.photo?'<img src="'+esc(phSrc(p.photo))+'" alt="">':'Фото пока нет')+'</div>'+
     '<div><input type="file" id="pfile" accept="image/*" class="hidden"><button type="button" class="btn soft" id="ppick">'+(p.photo?'Заменить фото':'Выбрать фото')+'</button>'+
-    '<p style="font-size:13px;color:var(--muted);margin-top:8px">Лучше вертикальное фото на однотонном фоне. Карточка на сайте почти квадратная, как в превью.</p><div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)"><button type="button" class="btn sm" id="pgpt" style="background:#10A37F">Сделать фон в ChatGPT</button><p id="pgpts" style="font-size:13px;color:var(--ink-2);margin-top:8px">Откроется ChatGPT с готовым промптом. Выбранное фото скопируется — вставьте его в чат (Ctrl+V или скрепка), отправьте, скачайте результат и загрузите сюда кнопкой «Выбрать фото».</p></div>'+
+    '<p style="font-size:13px;color:var(--muted);margin-top:8px">Лучше вертикальное фото на однотонном фоне. Карточка на сайте почти квадратная, как в превью.</p><div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)"><button type="button" class="btn sm" id="pgpt" style="background:#10A37F">Сделать фон в ChatGPT</button> <button type="button" class="btn sm line" id="pref">Скопировать образец фона</button> <a class="btn sm line" href="/admin/ref-bg.jpg" download="obrazec-fona.jpg">Скачать образец</a><p id="pgpts" style="font-size:13px;color:var(--ink-2);margin-top:8px">Откроется ChatGPT с готовым промптом, фото скопируется. В чате: 1) Ctrl+V — вставить фото; 2) вернуться сюда, нажать «Скопировать образец фона» и снова Ctrl+V в чате; 3) отправить. Готовую картинку скачайте и загрузите сюда через «Выбрать фото» — цвет фона подгонится под каталог автоматически.</p></div>'+
     '<div id="pbg" class="hidden" style="margin-top:12px"><button type="button" class="btn sm" id="prm">Убрать фон, как в каталоге</button> <button type="button" class="btn sm line hidden" id="pundo">Вернуть исходный фон</button><p id="pbgs" style="font-size:13px;color:var(--muted);margin-top:6px" role="status"></p></div><div id="padj" class="hidden" style="margin-top:12px"><div class="opts" style="margin-bottom:10px"><label class="opt"><input type="radio" name="pm" value="contain" checked><span>Целиком, серый фон</span></label><label class="opt"><input type="radio" name="pm" value="cover"><span>Заполнить карточку</span></label></div>'+
     '<div class="f"><label for="ppos">Сдвиг кадра</label><input class="range" type="range" id="ppos" min="0" max="100" value="50"></div><div class="f"><label for="pzoom">Масштаб</label><input class="range" type="range" id="pzoom" min="100" max="200" value="100"></div></div></div></div></div>'+
    '<div class="card"><h4>Описание</h4><div class="f"><label for="pn">Название</label><input class="inp" id="pn" value="'+esc(p.name)+'" placeholder="Например: Коробка-сюрприз «Щенячий патруль»"></div>'+
@@ -497,7 +497,7 @@ function pForm(p,isNew){
   $$("#ov [data-close]").forEach(function(b){b.addEventListener("click",closeSheet)});
   $("#pw").addEventListener("change",function(e){$("#pwb").classList.toggle("hidden",!e.target.checked)});
   $("#ppick").addEventListener("click",function(){$("#pfile").click()});
-  var edgeC=null;function edge(im){if(edgeC)return edgeC;var c=document.createElement("canvas"),w=60,h=Math.max(10,Math.round(60*im.naturalHeight/im.naturalWidth));c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(im,0,0,w,h);
+  var edgeC=null;function edge(im){if(edgeC)return edgeC;var c=document.createElement("canvas"),w=60,h=Math.max(10,Math.round(60*(im.naturalHeight||im.height)/(im.naturalWidth||im.width)));c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(im,0,0,w,h);
     var d=x.getImageData(0,0,w,h).data,r=0,g=0,b=0,n=0,add=function(i){r+=d[i];g+=d[i+1];b+=d[i+2];n++};
     for(var j=0;j<Math.round(h*.6);j++){add((j*w)*4);add((j*w+1)*4);add((j*w+w-1)*4);add((j*w+w-2)*4)}
     edgeC="rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")";return edgeC}
@@ -512,17 +512,22 @@ function pForm(p,isNew){
     $("#phb").innerHTML="";$("#phb").appendChild(c);
     c.toBlob(function(b){if(b&&b.type==="image/webp"){blob=b}else c.toBlob(function(b2){blob=b2},"image/jpeg",.88)},"image/webp",.86)}
   $("#pfile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();
-    im.onload=function(){img=im;orig=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent="";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
+    im.onload=function(){var fx=matchBg(im);if(fx){im=fx.c;$("#pbgs").textContent=""}img=im;orig=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent=fx?"Цвет фона подогнан под каталог ("+(fx.d>0?"было темнее":"было светлее")+").":"";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
     im.onerror=function(){$("#perr").textContent="Не получилось открыть это фото. Попробуйте JPG или PNG."};im.src=u});
 
 
   $("#pgpt").addEventListener("click",function(){var st=$("#pgpts"),copied=false;
     try{if(navigator.clipboard&&window.ClipboardItem){
       var item=orig?new ClipboardItem({"image/png":pngOf(orig),"text/plain":new Blob([GPT_PROMPT],{type:"text/plain"})}):new ClipboardItem({"text/plain":new Blob([GPT_PROMPT],{type:"text/plain"})});
-      navigator.clipboard.write([item]).then(function(){copied=true;st.innerHTML=orig?"<b>Фото скопировано.</b> В ChatGPT нажмите Ctrl+V (на телефоне — скрепка → выберите фото), проверьте, что промпт уже в поле, и отправьте. Готовую картинку скачайте и загрузите сюда через «Выбрать фото».":"<b>Промпт скопирован.</b> Прикрепите фото в ChatGPT скрепкой и отправьте."}).catch(function(){fallbackText()})}
+      navigator.clipboard.write([item]).then(function(){copied=true;st.innerHTML=orig?"<b>Фото скопировано.</b> В ChatGPT нажмите Ctrl+V. Затем вернитесь сюда, нажмите «Скопировать образец фона» и снова Ctrl+V в чате, потом отправьте. На телефоне прикрепите оба файла скрепкой (образец — кнопка «Скачать образец»).":"<b>Промпт скопирован.</b> Прикрепите фото в ChatGPT скрепкой и отправьте."}).catch(function(){fallbackText()})}
       else fallbackText()}catch(e){fallbackText()}
     function fallbackText(){if(navigator.clipboard)navigator.clipboard.writeText(GPT_PROMPT).catch(function(){});st.innerHTML="В ChatGPT прикрепите фото скрепкой. Если промпт не появился в поле — вставьте его (он скопирован) и отправьте."}
     window.open("https://chatgpt.com/?q="+encodeURIComponent(GPT_PROMPT),"_blank","noopener")});
+
+  $("#pref").addEventListener("click",function(){var st=$("#pgpts");
+    try{var pr=fetch("/admin/ref-bg.jpg").then(function(r){return r.blob()}).then(function(b){return new Promise(function(res){var i=new Image();i.onload=function(){res(pngOf(i))};i.src=URL.createObjectURL(b)})});
+      navigator.clipboard.write([new ClipboardItem({"image/png":pr})]).then(function(){st.innerHTML="<b>Образец скопирован.</b> Вставьте его в ChatGPT вторым (Ctrl+V) и отправьте сообщение."}).catch(function(){st.innerHTML="Не получилось скопировать — нажмите «Скачать образец» и прикрепите файл в ChatGPT скрепкой."})}
+    catch(e){st.innerHTML="Не получилось скопировать — нажмите «Скачать образец» и прикрепите файл в ChatGPT скрепкой."}});
   $("#prm").addEventListener("click",function(){var b=this,st=$("#pbgs");b.disabled=true;
     var serr="";serverBg(orig,function(t){st.textContent=t}).catch(function(e){serr=e.message;st.textContent="Сервер не смог ("+e.message+"), пробуем на этом устройстве…";return removeBg(orig,function(t){st.textContent=t})}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
       b.disabled=false;b.classList.add("hidden");$("#pundo").classList.remove("hidden");st.textContent="Готово. Проверьте края: если что-то срезало — верните исходный фон."})
@@ -688,13 +693,28 @@ function drawShadows(x,img,dx,dy,dw,dh){
 
 
 /* ---------- ChatGPT: промпт для замены фона ---------- */
-var GPT_PROMPT=["Отредактируй эту фотографию: замени ТОЛЬКО фон. Композицию из шаров не перерисовывай и не улучшай — она должна остаться точной копией оригинала.","",
+var GPT_PROMPT=["Я прикрепляю два изображения. Первое — фото композиции из шаров, его нужно отредактировать. Второе — образец из нашего каталога: фон, свет, яркость и тени сделай точно как на нём. Композицию со второго изображения не переноси.","","Отредактируй первое фото: замени ТОЛЬКО фон. Композицию из шаров не перерисовывай и не улучшай — она должна остаться точной копией оригинала.","",
 "Сохрани без изменений:","— количество шаров, их размеры, форму и взаимное расположение;","— все цвета и оттенки, блики, отражения и прозрачность (включая конфетти внутри шаров);","— все надписи, буквы и цифры — точно те же слова, шрифт и написание, ничего не переписывай;","— ленты, банты, грузики, коробки, фигурные шары — как на фото, ничего не добавляй и не убирай;","— ракурс, масштаб и пропорции композиции.","",
-"Фон:","— ровный светло-серый студийный фон, цвет #CECED1 (RGB 206, 206, 209), матовый, без текстур, пятен, виньетки и узоров;","— стена плавно переходит в пол без видимой линии горизонта (бесшовный студийный фон);","— убери всё лишнее из исходного фона: стены, двери, мебель, предметы, людей, отражения.","",
+"Фон:","— ровный светло-серый студийный фон точно такого же цвета и яркости, как на образце: #C9C9CC (RGB 201, 201, 204); не темнее и не светлее, матовый, без текстур, пятен, виньетки и узоров;","— общая яркость и баланс белого всей картинки — как на образце, сам снимок не затемняй;","— стена плавно переходит в пол без видимой линии горизонта (бесшовный студийный фон);","— убери всё лишнее из исходного фона: стены, двери, мебель, предметы, людей, отражения.","",
 "Свет и тени:","— мягкий рассеянный студийный свет спереди-слева;","— очень мягкая, едва заметная тень от композиции на фоне, чуть вправо и назад;","— небольшие мягкие тени на полу под грузиками и в местах, где композиция касается пола;","— никаких резких, тёмных или длинных теней.","",
 "Кадр:","— вертикальный формат 4:5;","— композиция целиком в кадре, по центру, со свободным фоном сверху, снизу и по бокам (примерно 7–10% от размера кадра);","— высокое качество, фотореалистично, как предметная съёмка для интернет-магазина."].join("\n");
 function pngOf(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,2000/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   return new Promise(function(res){c.toBlob(res,"image/png")})}
+
+
+/* подгонка цвета фона под каталог: если фон ровный серый (например, фото из ChatGPT), выравниваем яркость и оттенок всего снимка */
+var BG_T=[201,201,204];
+function matchBg(im){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,300/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(2,Math.round(w*k));c.height=Math.max(2,Math.round(h*k));var x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);
+  var W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,px=[],add=function(i,j){var o=(j*W+i)*4;px.push([d[o],d[o+1],d[o+2]])};
+  for(var j=0;j<Math.round(H*.08);j++)for(var i=0;i<W;i++)add(i,j);for(j=0;j<Math.round(H*.7);j++){for(i=0;i<Math.round(W*.05);i++){add(i,j);add(W-1-i,j)}}
+  var med=[0,1,2].map(function(ch){var a=px.map(function(p){return p[ch]}).sort(function(a,b){return a-b});return a[a.length>>1]});
+  var dev=px.reduce(function(s,p){return s+Math.abs(p[0]-med[0])+Math.abs(p[1]-med[1])+Math.abs(p[2]-med[2])},0)/px.length;
+  var sat=Math.max.apply(null,med)-Math.min.apply(null,med),mean=(med[0]+med[1]+med[2])/3,tm=(BG_T[0]+BG_T[1]+BG_T[2])/3;
+  if(sat>22||dev>18||mean<120||Math.abs(mean-tm)<4&&sat<8)return null;
+  var g=med.map(function(v,ch){return Math.max(.8,Math.min(1.3,BG_T[ch]/Math.max(1,v)))});
+  var o=document.createElement("canvas");o.width=w;o.height=h;var ox=o.getContext("2d");ox.drawImage(im,0,0);var D=ox.getImageData(0,0,w,h),dd=D.data;
+  for(var n=0;n<dd.length;n+=4){dd[n]=Math.min(255,dd[n]*g[0]);dd[n+1]=Math.min(255,dd[n+1]*g[1]);dd[n+2]=Math.min(255,dd[n+2]*g[2])}
+  ox.putImageData(D,0,0);return {c:o,d:tm-mean}}
 
 /* ---------- clients ---------- */
 var cq="";
