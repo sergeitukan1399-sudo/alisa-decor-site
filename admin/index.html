@@ -516,9 +516,9 @@ function pForm(p,isNew){
     im.onerror=function(){$("#perr").textContent="Не получилось открыть это фото. Попробуйте JPG или PNG."};im.src=u});
 
   $("#prm").addEventListener("click",function(){var b=this,st=$("#pbgs");b.disabled=true;
-    serverBg(orig,function(t){st.textContent=t}).catch(function(e){st.textContent="Сервер не смог ("+e.message+"), пробуем на этом устройстве…";return removeBg(orig,function(t){st.textContent=t})}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
+    var serr="";serverBg(orig,function(t){st.textContent=t}).catch(function(e){serr=e.message;st.textContent="Сервер не смог ("+e.message+"), пробуем на этом устройстве…";return removeBg(orig,function(t){st.textContent=t})}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
       b.disabled=false;b.classList.add("hidden");$("#pundo").classList.remove("hidden");st.textContent="Готово. Проверьте края: если что-то срезало — верните исходный фон."})
-     .catch(function(e){b.disabled=false;st.textContent="Не получилось убрать фон: "+(e&&e.message||e)+". Попробуйте на компьютере в Chrome."})});
+     .catch(function(e){b.disabled=false;st.textContent="Не получилось убрать фон. Сервер: "+(serr||"—")+". На устройстве: "+(e&&e.message||e)+"."})});
   $("#pundo").addEventListener("click",function(){img=orig;cut=false;render();this.classList.add("hidden");$("#prm").classList.remove("hidden");$("#pbgs").textContent=""});
   $$('input[name="pm"]').forEach(function(r){r.addEventListener("change",function(){mode=r.value;render()})});
   $("#ppos").addEventListener("input",function(e){pos=+e.target.value;render()});
