@@ -502,7 +502,7 @@ function pForm(p,isNew){
     for(var j=0;j<Math.round(h*.6);j++){add((j*w)*4);add((j*w+1)*4);add((j*w+w-1)*4);add((j*w+w-2)*4)}
     edgeC="rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")";return edgeC}
   function render(){if(!img)return;var W=910,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");if(cut){var bgG=x.createLinearGradient(0,0,0,H);bgG.addColorStop(0,"#D0D0D3");bgG.addColorStop(.62,"#CBCBCE");bgG.addColorStop(1,"#C3C3C7");x.fillStyle=bgG}else x.fillStyle=mode==="contain"?edge(img):"#CBCBCE";x.fillRect(0,0,W,H);
-    var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,z=zoom/100,sc=(mode==="cover"?Math.max(W/iw,H/ih):cut?Math.min(W*.86/iw,H*.85/ih):Math.min(W*.92/iw,H*.94/ih))*z,dw=iw*sc,dh=ih*sc;
+    var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,z=zoom/100,sc=(mode==="cover"?Math.max(W/iw,H/ih):cut?Math.min(W*.86/iw,H*.84/ih):Math.min(W*.88/iw,H*.86/ih))*z,dw=iw*sc,dh=ih*sc;
     var dx=(W-dw)/2,dy=(H-dh)*(pos/100);x.imageSmoothingQuality="high";
     if(cut){drawShadows(x,img,dx,dy,dw,dh);x.drawImage(img,dx,dy,dw,dh)}
     else if(mode==="contain"){var t=document.createElement("canvas");t.width=Math.round(dw);t.height=Math.round(dh);var tx=t.getContext("2d");tx.imageSmoothingQuality="high";tx.drawImage(img,0,0,t.width,t.height);tx.globalCompositeOperation="destination-in";
@@ -512,7 +512,7 @@ function pForm(p,isNew){
     $("#phb").innerHTML="";$("#phb").appendChild(c);
     c.toBlob(function(b){if(b&&b.type==="image/webp"){blob=b}else c.toBlob(function(b2){blob=b2},"image/jpeg",.88)},"image/webp",.86)}
   $("#pfile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();
-    im.onload=function(){var fx=matchBg(im);if(fx){im=fx.c;$("#pbgs").textContent=""}img=im;orig=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent=fx?"Цвет фона подогнан под каталог ("+(fx.d>0?"было темнее":"было светлее")+").":"";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
+    im.onload=function(){var fx=matchBg(im);if(fx){im=fx.c;$("#pbgs").textContent=""}img=im;orig=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent=fx?[fx.center?"Композиция выставлена по центру с полями":"",fx.color?"цвет фона подогнан под каталог ("+(fx.d>0?"было темнее":"было светлее")+")":""].filter(Boolean).join(", ").replace(/^ц/,"Ц")+".":"";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
     im.onerror=function(){$("#perr").textContent="Не получилось открыть это фото. Попробуйте JPG или PNG."};im.src=u});
 
 
@@ -697,7 +697,7 @@ var GPT_PROMPT=["Я прикрепляю два изображения. Перв
 "Сохрани без изменений:","— количество шаров, их размеры, форму и взаимное расположение;","— все цвета и оттенки, блики, отражения и прозрачность (включая конфетти внутри шаров);","— все надписи, буквы и цифры — точно те же слова, шрифт и написание, ничего не переписывай;","— ленты, банты, грузики, коробки, фигурные шары — как на фото, ничего не добавляй и не убирай;","— ракурс, масштаб и пропорции композиции.","",
 "Фон:","— ровный светло-серый студийный фон точно такого же цвета и яркости, как на образце: #C9C9CC (RGB 201, 201, 204); не темнее и не светлее, матовый, без текстур, пятен, виньетки и узоров;","— общая яркость и баланс белого всей картинки — как на образце, сам снимок не затемняй;","— стена плавно переходит в пол без видимой линии горизонта (бесшовный студийный фон);","— убери всё лишнее из исходного фона: стены, двери, мебель, предметы, людей, отражения.","",
 "Свет и тени:","— мягкий рассеянный студийный свет спереди-слева;","— очень мягкая, едва заметная тень от композиции на фоне, чуть вправо и назад;","— небольшие мягкие тени на полу под грузиками и в местах, где композиция касается пола;","— никаких резких, тёмных или длинных теней.","",
-"Кадр:","— вертикальный формат 4:5;","— композиция целиком в кадре, по центру, со свободным фоном сверху, снизу и по бокам (примерно 7–10% от размера кадра);","— высокое качество, фотореалистично, как предметная съёмка для интернет-магазина."].join("\n");
+"Кадр:","— вертикальный формат 4:5;","— композиция строго по центру кадра по горизонтали и целиком в кадре — ничего не обрезано: ни шары, ни ленты, ни грузики;","— вокруг композиции свободный фон: по бокам не меньше 12%, сверху и снизу не меньше 10% от размера кадра; если композиция широкая или снята сбоку — расширь фон (дорисуй пустой фон по краям), а не уменьшай и не обрезай композицию;","— если фото снято немного под углом или с наклоном — выпрями только вертикаль кадра, чтобы композиция стояла ровно; саму композицию не перерисовывай и не меняй ракурс;","— высокое качество, фотореалистично, как предметная съёмка для интернет-магазина."].join("\n");
 function pngOf(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,2000/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   return new Promise(function(res){c.toBlob(res,"image/png")})}
 
@@ -710,11 +710,21 @@ function matchBg(im){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,300/M
   var med=[0,1,2].map(function(ch){var a=px.map(function(p){return p[ch]}).sort(function(a,b){return a-b});return a[a.length>>1]});
   var dev=px.reduce(function(s,p){return s+Math.abs(p[0]-med[0])+Math.abs(p[1]-med[1])+Math.abs(p[2]-med[2])},0)/px.length;
   var sat=Math.max.apply(null,med)-Math.min.apply(null,med),mean=(med[0]+med[1]+med[2])/3,tm=(BG_T[0]+BG_T[1]+BG_T[2])/3;
-  if(sat>22||dev>18||mean<120||Math.abs(mean-tm)<4&&sat<8)return null;
-  var g=med.map(function(v,ch){return Math.max(.8,Math.min(1.3,BG_T[ch]/Math.max(1,v)))});
-  var o=document.createElement("canvas");o.width=w;o.height=h;var ox=o.getContext("2d");ox.drawImage(im,0,0);var D=ox.getImageData(0,0,w,h),dd=D.data;
-  for(var n=0;n<dd.length;n+=4){dd[n]=Math.min(255,dd[n]*g[0]);dd[n+1]=Math.min(255,dd[n+1]*g[1]);dd[n+2]=Math.min(255,dd[n+2]*g[2])}
-  ox.putImageData(D,0,0);return {c:o,d:tm-mean}}
+  if(sat>22||dev>18||mean<120)return null; /* фон не ровный — ничего не трогаем */
+  /* рамка композиции: строки и столбцы, где есть заметно отличающиеся от фона пиксели */
+  var cols=new Array(W).fill(0),rows=new Array(H).fill(0);
+  for(j=0;j<H;j++)for(i=0;i<W;i++){var o=(j*W+i)*4;if(Math.abs(d[o]-med[0])+Math.abs(d[o+1]-med[1])+Math.abs(d[o+2]-med[2])>48){cols[i]++;rows[j]++}}
+  var fx=function(a,n){var lo=0,hi=a.length-1;while(lo<hi&&a[lo]<n)lo++;while(hi>lo&&a[hi]<n)hi--;return [lo,hi]};
+  var cx=fx(cols,2),cy=fx(rows,2),bw=(cx[1]-cx[0])/k,bh=(cy[1]-cy[0])/k,pad=Math.max(bw,bh)*.06;
+  var X0=Math.max(0,cx[0]/k-pad),X1=Math.min(w,cx[1]/k+pad),Y0=Math.max(0,cy[0]/k-pad),Y1=Math.min(h,cy[1]/k+pad*1.4);
+  var hasBox=bw>w*.08&&bh>h*.08;
+  var fixColor=!(Math.abs(mean-tm)<4&&sat<8);
+  var g=fixColor?med.map(function(v,ch){return Math.max(.8,Math.min(1.3,BG_T[ch]/Math.max(1,v)))}):[1,1,1];
+  var ow=hasBox?Math.round(X1-X0):w,oh=hasBox?Math.round(Y1-Y0):h,o2=document.createElement("canvas");o2.width=ow;o2.height=oh;var ox=o2.getContext("2d");
+  ox.drawImage(im,hasBox?X0:0,hasBox?Y0:0,ow,oh,0,0,ow,oh);
+  if(fixColor){var D=ox.getImageData(0,0,ow,oh),dd=D.data;for(var n=0;n<dd.length;n+=4){dd[n]=Math.min(255,dd[n]*g[0]);dd[n+1]=Math.min(255,dd[n+1]*g[1]);dd[n+2]=Math.min(255,dd[n+2]*g[2])}ox.putImageData(D,0,0)}
+  if(!fixColor&&!hasBox)return null;
+  return {c:o2,d:tm-mean,color:fixColor,center:hasBox}}
 
 /* ---------- clients ---------- */
 var cq="";
