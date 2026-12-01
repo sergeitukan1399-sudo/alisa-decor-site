@@ -501,10 +501,10 @@ function pForm(p,isNew){
     var d=x.getImageData(0,0,w,h).data,r=0,g=0,b=0,n=0,add=function(i){r+=d[i];g+=d[i+1];b+=d[i+2];n++};
     for(var j=0;j<Math.round(h*.6);j++){add((j*w)*4);add((j*w+1)*4);add((j*w+w-1)*4);add((j*w+w-2)*4)}
     edgeC="rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")";return edgeC}
-  function render(){if(!img)return;var W=910,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle=cut?"#CBCBCE":(mode==="contain"?edge(img):"#CBCBCE");x.fillRect(0,0,W,H);
+  function render(){if(!img)return;var W=910,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");if(cut){var bgG=x.createLinearGradient(0,0,0,H);bgG.addColorStop(0,"#D0D0D3");bgG.addColorStop(.62,"#CBCBCE");bgG.addColorStop(1,"#C3C3C7");x.fillStyle=bgG}else x.fillStyle=mode==="contain"?edge(img):"#CBCBCE";x.fillRect(0,0,W,H);
     var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,z=zoom/100,sc=(mode==="cover"?Math.max(W/iw,H/ih):Math.min(W*.92/iw,H*.94/ih))*z,dw=iw*sc,dh=ih*sc;
     var dx=(W-dw)/2,dy=(H-dh)*(pos/100);x.imageSmoothingQuality="high";
-    if(cut){var sh=x.createRadialGradient(0,0,0,0,0,1);sh.addColorStop(0,"rgba(40,36,60,.28)");sh.addColorStop(1,"rgba(40,36,60,0)");x.save();x.translate(dx+dw/2,dy+dh-4);x.scale(dw*.42,22);x.fillStyle=sh;x.beginPath();x.arc(0,0,1,0,Math.PI*2);x.fill();x.restore();x.drawImage(img,dx,dy,dw,dh)}
+    if(cut){drawShadows(x,img,dx,dy,dw,dh);x.drawImage(img,dx,dy,dw,dh)}
     else if(mode==="contain"){var t=document.createElement("canvas");t.width=Math.round(dw);t.height=Math.round(dh);var tx=t.getContext("2d");tx.imageSmoothingQuality="high";tx.drawImage(img,0,0,t.width,t.height);tx.globalCompositeOperation="destination-in";
       var fx=Math.round(t.width*.07),fy=Math.round(t.height*.05),gx=tx.createLinearGradient(0,0,t.width,0);gx.addColorStop(0,"rgba(0,0,0,0)");gx.addColorStop(fx/t.width,"#000");gx.addColorStop(1-fx/t.width,"#000");gx.addColorStop(1,"rgba(0,0,0,0)");tx.fillStyle=gx;tx.fillRect(0,0,t.width,t.height);
       var gy=tx.createLinearGradient(0,0,0,t.height);gy.addColorStop(0,"rgba(0,0,0,0)");gy.addColorStop(fy/t.height,"#000");gy.addColorStop(1-fy/t.height,"#000");gy.addColorStop(1,"rgba(0,0,0,0)");tx.fillStyle=gy;tx.fillRect(0,0,t.width,t.height);
@@ -636,6 +636,31 @@ function serverBg(im,say){say("Убираем фон на сервере… (5�
    .then(function(r){var ct=r.headers.get("Content-Type")||"";if(!r.ok||ct.indexOf("image/")!==0)return r.json().catch(function(){return {}}).then(function(j){throw new Error(j.error||("ошибка "+r.status))});return r.blob()})
    .then(function(b){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("не открылся результат"))};i.src=URL.createObjectURL(b)})})
    .then(function(i){var o=document.createElement("canvas");o.width=i.naturalWidth;o.height=i.naturalHeight;o.getContext("2d").drawImage(i,0,0);return cropAlpha(o)})}
+
+
+/* мягкие тени как на студийной съёмке: тень от всей композиции на стене + плотные тени у грузиков */
+var shCache=null;
+function softSil(src,k,color){var w=Math.max(4,Math.round(src.width/k)),h=Math.max(4,Math.round(src.height/k));
+  var a=document.createElement("canvas");a.width=src.width;a.height=src.height;var ax=a.getContext("2d");ax.drawImage(src,0,0);ax.globalCompositeOperation="source-in";ax.fillStyle=color;ax.fillRect(0,0,a.width,a.height);
+  var m=document.createElement("canvas");m.width=Math.max(4,Math.round(src.width/(k/2)));m.height=Math.max(4,Math.round(src.height/(k/2)));var mx=m.getContext("2d");mx.imageSmoothingQuality="high";mx.drawImage(a,0,0,m.width,m.height);
+  var t=document.createElement("canvas");t.width=w;t.height=h;var tx=t.getContext("2d");tx.imageSmoothingQuality="high";tx.drawImage(m,0,0,w,h);
+  var u=document.createElement("canvas");u.width=w*2;u.height=h*2;var ux=u.getContext("2d");ux.imageSmoothingQuality="high";ux.drawImage(t,0,0,u.width,u.height);return u}
+function feet(src){var c=document.createElement("canvas"),W=Math.min(400,src.width),k=W/src.width,H=Math.max(1,Math.round(src.height*k));c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(src,0,0,W,H);
+  var d=x.getImageData(0,0,W,H).data,low=[],out=[],cur=null;
+  for(var i=0;i<W;i++){var y=-1;for(var j=H-1;j>=0;j--){if(d[(j*W+i)*4+3]>110){y=j;break}}low.push(y)}
+  var lim=H*0.965;for(i=0;i<W;i++){var on=low[i]>=lim;if(on&&!cur)cur={a:i,b:i,y:low[i]};else if(on){cur.b=i;cur.y=Math.max(cur.y,low[i])}else if(cur){out.push(cur);cur=null}}if(cur)out.push(cur);
+  return out.filter(function(f){return f.b-f.a>=2}).map(function(f){return {x:(f.a+f.b)/2/W,w:(f.b-f.a+1)/W,y:f.y/H}})}
+function drawShadows(x,img,dx,dy,dw,dh){
+  if(!shCache||shCache.img!==img){shCache={img:img,far:softSil(img,26,"rgb(52,46,74)"),near:softSil(img,9,"rgb(40,34,60)"),feet:feet(img)}}
+  var S=shCache,L=document.createElement("canvas");L.width=x.canvas.width;L.height=x.canvas.height;var lx=L.getContext("2d");
+  lx.globalAlpha=.24;lx.drawImage(S.far,dx+dw*.04,dy-dh*.012,dw*1.01,dh);
+  lx.globalAlpha=.17;lx.drawImage(S.near,dx+dw*.014,dy-dh*.003,dw,dh);
+  lx.globalAlpha=1;lx.globalCompositeOperation="destination-out";var fd=lx.createLinearGradient(0,dy+dh*.93,0,dy+dh*1.01);fd.addColorStop(0,"rgba(0,0,0,0)");fd.addColorStop(1,"rgba(0,0,0,1)");lx.fillStyle=fd;lx.fillRect(0,dy+dh*.93,L.width,L.height);
+  x.save();x.drawImage(L,0,0);
+  S.feet.forEach(function(f){var cx=dx+f.x*dw,cy=dy+f.y*dh,rx=Math.max(10,f.w*dw*.9),g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,"rgba(30,26,44,.5)");g.addColorStop(.5,"rgba(30,26,44,.2)");g.addColorStop(1,"rgba(30,26,44,0)");
+    x.save();x.translate(cx+rx*.2,cy+1);x.scale(rx*1.5,Math.max(6,rx*.2));x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,Math.PI*2);x.fill();x.restore()});
+  var gy=dy+dh,fl=x.createRadialGradient(0,0,0,0,0,1);fl.addColorStop(0,"rgba(40,34,60,.10)");fl.addColorStop(1,"rgba(40,34,60,0)");x.save();x.translate(dx+dw*.52,gy);x.scale(dw*.55,dh*.035);x.fillStyle=fl;x.beginPath();x.arc(0,0,1,0,Math.PI*2);x.fill();x.restore();
+  x.restore()}
 
 /* ---------- clients ---------- */
 var cq="";
