@@ -624,8 +624,9 @@ function sDraw(j,from,to){
 
 
 /* вырезание фона на сервере: Cloudflare Workers AI (Bria RMBG 2.0), исходные пиксели не перерисовываются */
-function cropAlpha(c){var x=c.getContext("2d"),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,x0=W,y0=H,x1=0,y1=0;
-  for(var y=0;y<H;y++)for(var i=0;i<W;i++){if(d[(y*W+i)*4+3]>60){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+function cropAlpha(c){var x=c.getContext("2d"),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,x0=W,y0=H,x1=0,y1=0,tr=0;
+  for(var y=0;y<H;y++)for(var i=0;i<W;i++){var a=d[(y*W+i)*4+3];if(a<20)tr++;if(a>60){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(tr<W*H*0.02)throw new Error("сервер вернул фото без вырезания");
   if(x1<=x0||y1<=y0)throw new Error("на фото не нашлась композиция");
   var o=document.createElement("canvas");o.width=x1-x0+1;o.height=y1-y0+1;o.getContext("2d").drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
 function serverBg(im,say){say("Убираем фон на сервере… (5–20 секунд)");

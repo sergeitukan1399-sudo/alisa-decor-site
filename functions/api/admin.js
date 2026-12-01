@@ -217,23 +217,31 @@ export async function onRequest({ request, env }) {
     }
     return json({ ok: true, product: productOut(p) });
   }
-  // ---- вырезание фона на сервере (Cloudflare Workers AI, модель Bria RMBG 2.0)
+  // ---- вырезание фона на сервере: Cloudflare Images, segment=foreground (BiRefNet). Пиксели композиции не перерисовываются.
   if (path === 'bg' && method === 'POST') {
-    if (!env.AI) return json({ ok: false, error: 'ai_missing' }, 503);
     const buf = new Uint8Array(await request.arrayBuffer());
     if (!(buf[0] === 0xFF && buf[1] === 0xD8) || buf.length > 4000000) return json({ ok: false, error: 'Нужен JPG до 4 МБ' }, 400);
-    let b64 = ''; for (let i = 0; i < buf.length; i += 0x8000) b64 += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-    let out;
-    try { out = await env.AI.run('bria/remove-background', { image: 'data:image/jpeg;base64,' + btoa(b64) }); }
-    catch (e) { return json({ ok: false, error: 'ai: ' + (e && e.message || e) }, 502); }
-    const res = out && (out.result || out);
-    const imgUrl = res && (res.image || res.image_url || (res.images && res.images[0]));
-    if (out instanceof ReadableStream || out instanceof ArrayBuffer || out instanceof Uint8Array) return new Response(out, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } });
-    if (typeof imgUrl === 'string' && imgUrl.startsWith('data:image')) { const bin = atob(imgUrl.split(',')[1]); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(u, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } }); }
-    if (typeof imgUrl !== 'string' || !/^https:\/\//.test(imgUrl)) return json({ ok: false, error: 'ai: unexpected response ' + JSON.stringify(out).slice(0, 200) }, 502);
-    const r = await fetch(imgUrl);
-    if (!r.ok) return json({ ok: false, error: 'ai: download ' + r.status }, 502);
-    return new Response(r.body, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'image/png', 'Cache-Control': 'no-store' } });
+    const errs = [];
+    const png = (body) => new Response(body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } });
+    // 1) Images binding
+    if (env.IMAGES) {
+      try {
+        const out = await env.IMAGES.input(new Blob([buf]).stream()).transform({ segment: 'foreground' }).output({ format: 'image/png' });
+        return png(out.image());
+      } catch (e) { errs.push('binding: ' + (e && e.message || e)); }
+    } else errs.push('binding: нет IMAGES');
+    // 2) cf.image подзапрос к временной копии фото
+    try {
+      const key = 'tmp/' + crypto.randomUUID() + '.jpg';
+      await D.prepare('INSERT INTO images (key, type, data, created_at) VALUES (?, ?, ?, ?)').bind(key, 'image/jpeg', buf, nowIso()).run();
+      try {
+        const r = await fetch(url.origin + '/api/img/' + key, { cf: { image: { segment: 'foreground', format: 'png' } } });
+        const ct = r.headers.get('Content-Type') || '';
+        if (r.ok && ct.includes('png')) return png(r.body);
+        errs.push('cf.image: ' + r.status + ' ' + (r.headers.get('Cf-Resized') || ct));
+      } finally { await D.prepare('DELETE FROM images WHERE key = ?').bind(key).run(); }
+    } catch (e) { errs.push('cf.image: ' + (e && e.message || e)); }
+    return json({ ok: false, error: errs.join(' | ') }, 502);
   }
 
   if (path === 'upload' && method === 'POST') {

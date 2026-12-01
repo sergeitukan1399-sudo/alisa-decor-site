@@ -12,7 +12,7 @@ export async function catalog({ request, env }) {
 
 export async function image({ request, env, ctx }) {
   const key = decodeURIComponent(new URL(request.url).pathname.replace(/^\/api\/img\//, ''));
-  if (!/^[a-z0-9/_-]{4,80}\.(webp|jpg)$/i.test(key)) return new Response('', { status: 404 });
+  if (!/^[a-z0-9/_-]{4,90}\.(webp|jpg)$/i.test(key)) return new Response('', { status: 404 });
   const cache = caches.default;
   const hit = await cache.match(request); if (hit) return hit;
   let D = null; try { D = await db(env); } catch (e) { }
