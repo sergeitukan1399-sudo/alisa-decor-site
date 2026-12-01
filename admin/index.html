@@ -750,6 +750,83 @@ function aiBg(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,
    .then(function(b){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("не открылся результат"))};i.src=URL.createObjectURL(b)})})}
 
 
+/* ---------- вырезание фона прямо в браузере: модель ISNet (та же, что у студии), файлы лежат на нашем сайте ---------- */
+var ISN=null,ISN_PARTS=8,ISN_CACHE="alisa-isnet-v1";
+function isnetLoad(say){if(ISN)return ISN;
+  ISN=(async function(){
+    var ort=await import("/admin/ort/ort.wasm.bundle.min.mjs");ort.env.wasm.wasmPaths="/admin/ort/";
+    ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
+    var buf=null,cache=null;try{cache=await caches.open(ISN_CACHE);var hit=await cache.match("/admin/models/isnet.onnx");if(hit)buf=new Uint8Array(await hit.arrayBuffer())}catch(e){}
+    if(!buf){var parts=[],got=0,total=178648008;
+      for(var i=0;i<ISN_PARTS;i++){var r=await fetch("/admin/models/isnet.onnx.part"+i);if(!r.ok)throw new Error("не загрузилась модель ("+r.status+")");
+        var rd=r.body.getReader(),ch=[];for(;;){var x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;say("Загружаем модель: "+Math.round(got/total*100)+"% из 179 МБ. Это один раз — дальше будет быстро.")}
+        parts.push(new Blob(ch))}
+      buf=new Uint8Array(await new Blob(parts).arrayBuffer());
+      try{if(cache)await cache.put("/admin/models/isnet.onnx",new Response(buf))}catch(e){}}
+    say("Запускаем модель…");
+    var sess=await ort.InferenceSession.create(buf,{executionProviders:["wasm"],graphOptimizationLevel:"all"});
+    return {ort:ort,sess:sess}})();
+  ISN.catch(function(){ISN=null});return ISN}
+async function isnetCut(im,say){var M=await isnetLoad(say);say("Вырезаем композицию… (10–40 секунд)");
+  await new Promise(function(r){setTimeout(r,30)});
+  var S=1024,c=document.createElement("canvas");c.width=S;c.height=S;var x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(im,0,0,S,S);
+  var d=x.getImageData(0,0,S,S).data,mx=1;for(var i=0;i<d.length;i+=4){if(d[i]>mx)mx=d[i];if(d[i+1]>mx)mx=d[i+1];if(d[i+2]>mx)mx=d[i+2]}
+  var f=new Float32Array(3*S*S),n=S*S;for(i=0;i<n;i++){f[i]=d[i*4]/mx-.5;f[n+i]=d[i*4+1]/mx-.5;f[2*n+i]=d[i*4+2]/mx-.5}
+  var out=await M.sess.run({input_image:new M.ort.Tensor("float32",f,[1,3,S,S])});var o=out[M.sess.outputNames[0]].data,lo=Infinity,hi=-Infinity;
+  for(i=0;i<n;i++){if(o[i]<lo)lo=o[i];if(o[i]>hi)hi=o[i]}
+  var mc=document.createElement("canvas");mc.width=S;mc.height=S;var mxc=mc.getContext("2d"),md=mxc.createImageData(S,S);
+  for(i=0;i<n;i++){var v=(o[i]-lo)/(hi-lo||1)*255;md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=255;md.data[i*4+3]=v}mxc.putImageData(md,0,0);
+  var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,2000/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);
+  var r=document.createElement("canvas");r.width=W;r.height=H;var rx=r.getContext("2d",{willReadFrequently:true});rx.imageSmoothingQuality="high";rx.drawImage(mc,0,0,W,H);
+  var a=rx.getImageData(0,0,W,H).data;rx.clearRect(0,0,W,H);rx.drawImage(im,0,0,W,H);var id=rx.getImageData(0,0,W,H),p=id.data;
+  for(i=3;i<p.length;i+=4){var al=a[i];p[i]=al<30?0:al>220?255:Math.round((al-30)/190*255)}
+  rx.putImageData(id,0,0);return cropAlpha(cleanCutLite(r))}
+function cleanCutLite(c){cleanLo=40;cleanHi=230;cleanIsl=0.002;try{return cleanCut(c)}finally{cleanLo=124;cleanHi=220;cleanIsl=0.015}}
+
+/* ---------- clients ---------- */
+var cq="";
+function vClients(){
+  $("#main").innerHTML=mtop()+'<div class="top"><h1>Клиенты</h1></div><div class="bar"><label class="search">'+I.search+'<input id="cq" type="search" placeholder="Имя или телефон" value="'+esc(cq)+'" aria-label="Поиск клиента"></label></div>'+
+   '<div class="clh"><span>Клиент</span><span>Заказов</span><span>Потратил</span><span>Последний</span></div><div class="list" id="cll"><p class="load">Загружаем…</p></div>';
+  var tm;$("#cq").addEventListener("input",function(e){clearTimeout(tm);tm=setTimeout(function(){cq=e.target.value.trim();cLoad()},250)});cLoad()}
+function cLoad(){api("customers"+(cq?"?q="+encodeURIComponent(cq):"")).then(function(j){var el=$("#cll");if(!el||!j.ok)return;
+  if(!j.customers.length){el.innerHTML='<div class="empty"><b>'+(cq?"Никого не нашли":"Клиентов пока нет")+'</b>Клиенты появляются автоматически после первого заказа или сообщения.</div>';return}
+  el.innerHTML=j.customers.map(function(c){return '<a class="cl" href="#client/'+encodeURIComponent(c.phone)+'"><div class="n"><span class="av" style="width:38px;height:38px;border-radius:50%;background:var(--soft-2);color:var(--acc-dd);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">'+esc(initials(c.name))+'</span><div><b>'+esc(c.name||"Без имени")+'</b><small>'+esc(c.phone)+(c.note?' · '+esc(c.note.slice(0,40)):'')+'</small></div></div><div class="v"><b>'+c.orders+'</b></div><div class="v"><b>'+lei(c.spent)+'</b></div><div class="v">'+(c.last?dObj(c.last).toLocaleDateString("ru-RU"):"—")+'</div></a>'}).join("")})}
+function vClient(phone){
+  sheet("Клиент",'<p class="load">Загружаем…</p>');
+  api("customers/"+encodeURIComponent(phone)).then(function(j){if(!j.ok){$("#ov .sb").innerHTML='<div class="empty"><b>Клиент не найден</b></div>';return}
+    var c=j.customer,spent=j.orders.filter(function(o){return o.status==="done"}).reduce(function(s,o){return s+(+o.sum||0)},0);
+    $("#ov .sh h2").textContent=c.name||"Клиент";
+    $("#ov .sb").innerHTML='<div class="card"><div class="who"><span class="av">'+esc(initials(c.name))+'</span><div><b>'+esc(c.name||"Без имени")+'</b><span class="ph" style="color:var(--ink-2)">'+esc(c.phone)+'</span></div><span class="sp"></span><span class="cb">'+contactBtns(c.phone)+'</span></div>'+
+      '<div class="kv" style="margin-top:14px"><span>Заказов</span><b>'+j.orders.filter(function(o){return o.status!=="cancel"}).length+'</b><span>Потратил</span><b>'+lei(spent)+'</b><span>Клиент с</span><b>'+(c.created_at?new Date(c.created_at).toLocaleDateString("ru-RU"):"—")+'</b></div></div>'+
+     '<div class="card"><h4>Заметка о клиенте</h4><textarea class="inp" id="cN" placeholder="Например: «у дочери день рождения 12 марта, любит пастель»">'+esc(c.note||"")+'</textarea><div class="acts" style="margin-top:10px"><button type="button" class="btn sm" id="cSave">Сохранить</button></div></div>'+
+     '<div class="card"><h4>Заказы</h4>'+(j.orders.length?j.orders.map(function(o){var it=itemsOf(o);return '<a class="it" style="text-decoration:none;color:inherit" href="#order/'+o.id+'"><div>№'+esc(o.num)+' · '+esc(it.map(function(x){return x.name}).join(", "))+'<small>'+(o.event_date?esc(dateLong(o.event_date)):dt(o.created_at))+' · <span class="st st-'+o.status+'" style="padding:0 8px">'+STATUS[o.status]+'</span></small></div><b>'+lei(o.sum)+'</b></a>'}).join(""):'<p style="color:var(--muted)">Заказов пока нет</p>')+'</div>'+
+     (j.messages.length?'<div class="card"><h4>Сообщения с сайта</h4>'+j.messages.map(function(m){return '<div class="it"><div>'+esc(m.text)+'<small>'+dt(m.created_at)+'</small></div></div>'}).join("")+'</div>':'')+
+     '<div class="acts"><a class="btn soft" href="#new" id="cNew">'+I.plus+'Новый заказ для клиента</a></div>';
+    $("#cSave").addEventListener("click",function(){api("customers/"+encodeURIComponent(c.phone),{method:"PATCH",body:{note:$("#cN").value}}).then(function(r){toast(r.ok?"Сохранено":"Не удалось сохранить")})});
+    $("#cNew").addEventListener("click",function(e){e.preventDefault();location.hash="new";setTimeout(function(){if($("#nName")){$("#nName").value=c.name||"";$("#nPhone").value=c.phone}},60)});
+  })}
+
+/* ---------- messages ---------- */
+function vMessages(){
+  $("#main").innerHTML=mtop()+'<div class="top"><h1>Сообщения</h1></div><p style="color:var(--ink-2);margin:-8px 0 16px">Сообщения из формы на странице «Контакты».</p><div class="list" id="ml"><p class="load">Загружаем…</p></div>';
+  api("messages").then(function(j){var el=$("#ml");if(!el||!j.ok)return;
+    if(!j.messages.length){el.innerHTML='<div class="empty"><b>Сообщений пока нет</b>Когда кто-то напишет через сайт, сообщение появится здесь и в Telegram.</div>';return}
+    el.innerHTML=j.messages.map(function(m){return '<div class="msg'+(m.done?" done":"")+'"><span class="av" style="width:40px;height:40px;border-radius:50%;background:var(--soft-2);color:var(--acc-dd);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">'+esc(initials(m.name))+'</span><div class="t"><div class="on1"><b>'+esc(m.name)+'</b><a href="#client/'+encodeURIComponent(m.phone)+'" style="font-size:14px">'+esc(m.phone)+'</a><span class="num">'+dt(m.created_at)+'</span></div><p>'+esc(m.text)+'</p><div class="acts" style="margin-top:10px">'+contactBtns(m.phone)+'<button type="button" class="btn sm '+(m.done?"line":"soft")+'" data-md="'+m.id+'" data-v="'+(m.done?0:1)+'">'+(m.done?"Вернуть в новые":"Обработано")+'</button></div></div></div>'}).join("");
+    $$("[data-md]").forEach(function(b){b.addEventListener("click",function(){api("messages/"+b.getAttribute("data-md"),{method:"PATCH",body:{done:b.getAttribute("data-v")==="1"}}).then(function(){loadStats().then(function(){navDraw(cur);vMessages()})})})});
+  })}
+
+/* ---------- router ---------- */
+var cur="orders";
+function go(v){if(location.hash==="#"+v)route();else location.hash=v}
+function route(){if(!me)return;
+  var h=location.hash.replace(/^#/,"")||"orders",p=h.split("/"),v=p[0],arg=decodeURIComponent(p.slice(1).join("/"));
+  if(v==="order"||v==="new"||v==="client"||v==="product"){if(!$("#main").innerHTML){views[cur]()}
+    if(v==="order")vOrder(arg);else if(v==="new")vNew();else if(v==="product")vProduct(arg);else vClient(arg);return}
+  $("#ov").innerHTML="";
+  if(!views[v])v="orders";cur=v;navDraw(v);views[v](arg);window.scrollTo(0,0);
+  document.title={orders:"Заказы",calendar:"Календарь",products:"Композиции",stats:"Статистика",clients:"Клиенты",messages:"Сообщения"}[v]+" · CRM Alisa Decor";
+}
 var views={orders:vOrders,calendar:vCalendar,products:vProducts,stats:vStats,clients:vClients,messages:vMessages};
 window.addEventListener("hashchange",route);
 function boot(){shell();var dl=document.createElement("datalist");dl.id="towns";dl.innerHTML=TOWNS.map(function(t){return '<option value="'+esc(t)+'">'}).join("");document.body.appendChild(dl);
