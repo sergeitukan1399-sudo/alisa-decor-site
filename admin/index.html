@@ -475,14 +475,14 @@ function vProduct(id){
   sheet(isNew?"Новая композиция":"Композиция",'<p class="load">Загружаем…</p>');go2(null)}
 function pForm(p,isNew){
   var catOpts=Object.keys(CATN).map(function(k){return '<option value="'+k+'"'+(p.cat===k?" selected":"")+'>'+esc(CATN[k])+'</option>'}).join("");
-  var img=null,orig=null,cut=false,blob=null,mode="contain",pos=50,zoom=100;
+  var img=null,orig=null,src0=null,cut=false,blob=null,mode="contain",pos=50,zoom=100;
   $("#ov .sh h2").textContent=isNew?"Новая композиция":p.name;
   $("#ov .sb").innerHTML=
    '<div class="card"><h4>Фото</h4><div class="phedit"><div class="phbox" id="phb">'+(p.photo?'<img src="'+esc(phSrc(p.photo))+'" alt="">':'Фото пока нет')+'</div>'+
     '<div><input type="file" id="pfile" accept="image/*" class="hidden"><button type="button" class="btn soft" id="ppick">'+(p.photo?'Заменить фото':'Выбрать фото')+'</button>'+
-    '<p style="font-size:13px;color:var(--muted);margin-top:8px">Лучше вертикальное фото на однотонном фоне. Карточка на сайте почти квадратная, как в превью.</p><div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)"><button type="button" class="btn sm" id="pgpt" style="background:#10A37F">Сделать фон в ChatGPT</button> <button type="button" class="btn sm line" id="pref">Скопировать образец фона</button> <a class="btn sm line" href="/admin/ref-bg.jpg" download="obrazec-fona.jpg">Скачать образец</a><p id="pgpts" style="font-size:13px;color:var(--ink-2);margin-top:8px">Откроется ChatGPT с готовым промптом, фото скопируется. В чате: 1) Ctrl+V — вставить фото; 2) вернуться сюда, нажать «Скопировать образец фона» и снова Ctrl+V в чате; 3) отправить. Готовую картинку скачайте и загрузите сюда через «Выбрать фото» — цвет фона подгонится под каталог автоматически.</p></div>'+
-    '<div id="pbg" class="hidden" style="margin-top:12px"><button type="button" class="btn sm" id="prm">Убрать фон, как в каталоге</button> <button type="button" class="btn sm line hidden" id="pundo">Вернуть исходный фон</button><p id="pbgs" style="font-size:13px;color:var(--muted);margin-top:6px" role="status"></p></div><div id="padj" class="hidden" style="margin-top:12px"><div class="opts" style="margin-bottom:10px"><label class="opt"><input type="radio" name="pm" value="contain" checked><span>Целиком, серый фон</span></label><label class="opt"><input type="radio" name="pm" value="cover"><span>Заполнить карточку</span></label></div>'+
-    '<div class="f"><label for="ppos">Сдвиг кадра</label><input class="range" type="range" id="ppos" min="0" max="100" value="50"></div><div class="f"><label for="pzoom">Масштаб</label><input class="range" type="range" id="pzoom" min="100" max="200" value="100"></div></div></div></div></div>'+
+    '<p style="font-size:13px;color:var(--muted);margin-top:8px">Лучше вертикальное фото на однотонном фоне. Карточка на сайте почти квадратная, как в превью.</p>'+
+    '<div id="pbg" class="hidden" style="margin-top:12px"><button type="button" class="btn sm" id="pai">✨ Сделать фон как в каталоге</button> <button type="button" class="btn sm line" id="prm">Вырезать без ИИ</button> <button type="button" class="btn sm line hidden" id="pundo">Вернуть исходный фон</button><p id="pbgs" style="font-size:13px;color:var(--muted);margin-top:6px" role="status"></p></div><div id="padj" class="hidden" style="margin-top:12px"><div class="opts" style="margin-bottom:10px"><label class="opt"><input type="radio" name="pm" value="contain" checked><span>Целиком, серый фон</span></label><label class="opt"><input type="radio" name="pm" value="cover"><span>Заполнить карточку</span></label></div>'+
+    '<div class="f"><label for="ppos">Сдвиг кадра</label><input class="range" type="range" id="ppos" min="0" max="100" value="50"></div><div class="f"><label for="pzoom">Масштаб</label><input class="range" type="range" id="pzoom" min="100" max="200" value="100"></div></div><details style="margin-top:12px"><summary style="cursor:pointer;font-size:13.5px;font-weight:700;color:var(--ink-2)">Если не получилось — сделать в ChatGPT вручную</summary><div style="margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--soft)"><button type="button" class="btn sm" id="pgpt" style="background:#10A37F">Сделать фон в ChatGPT</button> <button type="button" class="btn sm line" id="pref">Скопировать образец фона</button> <a class="btn sm line" href="/admin/ref-bg.jpg" download="obrazec-fona.jpg">Скачать образец</a><p id="pgpts" style="font-size:13px;color:var(--ink-2);margin-top:8px">Откроется ChatGPT с готовым промптом, фото скопируется. В чате: 1) Ctrl+V — вставить фото; 2) вернуться сюда, нажать «Скопировать образец фона» и снова Ctrl+V в чате; 3) отправить. Готовую картинку скачайте и загрузите сюда через «Выбрать фото» — цвет фона подгонится под каталог автоматически.</p></div></details></div></div></div>'+
    '<div class="card"><h4>Описание</h4><div class="f"><label for="pn">Название</label><input class="inp" id="pn" value="'+esc(p.name)+'" placeholder="Например: Коробка-сюрприз «Щенячий патруль»"></div>'+
     '<div class="grid2" style="margin-top:12px"><div class="f"><label for="pp">Цена, лей</label><input class="inp" id="pp" type="number" min="0" inputmode="numeric" value="'+esc(p.price)+'"></div><div class="f"><label for="pc">Категория</label><select class="inp" id="pc">'+catOpts+'</select></div></div>'+
     '<div class="f" style="margin-top:12px"><label for="ps">Коротко о композиции</label><input class="inp" id="ps" value="'+esc(p.sub)+'" placeholder="Например: Цифра 2, трактор, большой шар с надписью и 5 шаров"></div>'+
@@ -512,7 +512,7 @@ function pForm(p,isNew){
     $("#phb").innerHTML="";$("#phb").appendChild(c);
     c.toBlob(function(b){if(b&&b.type==="image/webp"){blob=b}else c.toBlob(function(b2){blob=b2},"image/jpeg",.88)},"image/webp",.86)}
   $("#pfile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();
-    im.onload=function(){var fx=matchBg(im);if(fx){im=fx.c;$("#pbgs").textContent=""}img=im;orig=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent=fx?[fx.center?"Композиция выставлена по центру с полями":"",fx.color?"цвет фона подогнан под каталог ("+(fx.d>0?"было темнее":"было светлее")+")":""].filter(Boolean).join(", ").replace(/^ц/,"Ц")+".":"";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
+    im.onload=function(){var fx=matchBg(im);if(fx){im=fx.c;$("#pbgs").textContent=""}img=im;orig=im;src0=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pai").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent=fx?[fx.center?"Композиция выставлена по центру с полями":"",fx.color?"цвет фона подогнан под каталог ("+(fx.d>0?"было темнее":"было светлее")+")":""].filter(Boolean).join(", ").replace(/^ц/,"Ц")+".":"";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
     im.onerror=function(){$("#perr").textContent="Не получилось открыть это фото. Попробуйте JPG или PNG."};im.src=u});
 
 
@@ -528,11 +528,17 @@ function pForm(p,isNew){
     try{var pr=fetch("/admin/ref-bg.jpg").then(function(r){return r.blob()}).then(function(b){return new Promise(function(res){var i=new Image();i.onload=function(){res(pngOf(i))};i.src=URL.createObjectURL(b)})});
       navigator.clipboard.write([new ClipboardItem({"image/png":pr})]).then(function(){st.innerHTML="<b>Образец скопирован.</b> Вставьте его в ChatGPT вторым (Ctrl+V) и отправьте сообщение."}).catch(function(){st.innerHTML="Не получилось скопировать — нажмите «Скачать образец» и прикрепите файл в ChatGPT скрепкой."})}
     catch(e){st.innerHTML="Не получилось скопировать — нажмите «Скачать образец» и прикрепите файл в ChatGPT скрепкой."}});
+
+  $("#pai").addEventListener("click",function(){var b=this,st=$("#pbgs");b.disabled=true;$("#prm").disabled=true;st.textContent="Делаем фон как в каталоге… (10–30 секунд)";
+    aiBg(src0).then(function(im2){var fx=matchBg(im2);img=fx?fx.c:im2;orig=img;cut=false;edgeC=null;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
+      b.disabled=false;$("#prm").disabled=false;b.classList.add("hidden");$("#prm").classList.add("hidden");$("#pundo").classList.remove("hidden");
+      st.innerHTML="<b>Готово.</b> Проверьте надписи и мелкие детали — ИИ иногда их меняет. Не понравилось — «Вернуть исходный фон» и нажмите ещё раз: каждый раз результат немного другой."})
+     .catch(function(e){b.disabled=false;$("#prm").disabled=false;st.textContent="Не получилось: "+e.message+". Можно попробовать «Вырезать без ИИ» или кнопку ChatGPT ниже."})});
   $("#prm").addEventListener("click",function(){var b=this,st=$("#pbgs");b.disabled=true;
-    var serr="";serverBg(orig,function(t){st.textContent=t}).catch(function(e){serr=e.message;st.textContent="Сервер не смог ("+e.message+"), пробуем на этом устройстве…";return removeBg(orig,function(t){st.textContent=t})}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
+    var serr="";serverBg(src0,function(t){st.textContent=t}).catch(function(e){serr=e.message;st.textContent="Сервер не смог ("+e.message+"), пробуем на этом устройстве…";return removeBg(src0,function(t){st.textContent=t})}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
       b.disabled=false;b.classList.add("hidden");$("#pundo").classList.remove("hidden");st.textContent="Готово. Проверьте края: если что-то срезало — верните исходный фон."})
      .catch(function(e){b.disabled=false;st.textContent="Не получилось убрать фон. Сервер: "+(serr||"—")+". На устройстве: "+(e&&e.message||e)+"."})});
-  $("#pundo").addEventListener("click",function(){img=orig;cut=false;render();this.classList.add("hidden");$("#prm").classList.remove("hidden");$("#pbgs").textContent=""});
+  $("#pundo").addEventListener("click",function(){img=src0;orig=src0;cut=false;edgeC=null;render();this.classList.add("hidden");$("#prm").classList.remove("hidden");$("#pai").classList.remove("hidden");$("#pbgs").textContent=""});
   $$('input[name="pm"]').forEach(function(r){r.addEventListener("change",function(){mode=r.value;render()})});
   $("#ppos").addEventListener("input",function(e){pos=+e.target.value;render()});
   $("#pzoom").addEventListener("input",function(e){zoom=+e.target.value;render()});
@@ -725,6 +731,14 @@ function matchBg(im){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,300/M
   if(fixColor){var D=ox.getImageData(0,0,ow,oh),dd=D.data;for(var n=0;n<dd.length;n+=4){dd[n]=Math.min(255,dd[n]*g[0]);dd[n+1]=Math.min(255,dd[n+1]*g[1]);dd[n+2]=Math.min(255,dd[n+2]*g[2])}ox.putImageData(D,0,0)}
   if(!fixColor&&!hasBox)return null;
   return {c:o2,d:tm-mean,color:fixColor,center:hasBox}}
+
+
+/* замена фона генеративной моделью на сервере (FLUX.2 klein, Cloudflare Workers AI, бесплатный лимит) */
+function aiBg(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,511/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(im,0,0,c.width,c.height);
+  return new Promise(function(res){c.toBlob(res,"image/jpeg",.92)}).then(function(b){return fetch("/api/admin/flux",{method:"POST",headers:{"Content-Type":"image/jpeg"},body:b,credentials:"same-origin"})})
+   .then(function(r){var ct=r.headers.get("Content-Type")||"";if(!r.ok||ct.indexOf("image/")!==0)return r.json().catch(function(){return {}}).then(function(j){var e=j.error||("ошибка "+r.status);if(/4006|daily free allocation|neurons/i.test(e))e="бесплатный дневной лимит Cloudflare исчерпан, попробуйте завтра";throw new Error(e)});return r.blob()})
+   .then(function(b){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("не открылся результат"))};i.src=URL.createObjectURL(b)})})}
 
 /* ---------- clients ---------- */
 var cq="";

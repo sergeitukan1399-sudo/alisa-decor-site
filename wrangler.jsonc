@@ -10,6 +10,8 @@
   // База CRM. ID создаётся автоматически при первом деплое (wrangler ≥ 4.45).
   // Cloudflare Images: вырезание фона (segment=foreground, модель BiRefNet), бесплатно до 5000 преобразований в месяц
   "images": { "binding": "IMAGES" },
+  // Workers AI: FLUX.2 [klein] — замена фона «как в ChatGPT» (бесплатно в пределах 10 000 нейронов в день)
+  "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "DB", "database_name": "alisa-crm" }],
   // Утренняя сводка в Telegram: 06:00 UTC = 08:00 зимой / 09:00 летом по Кишинёву
   "triggers": { "crons": ["0 6 * * *"] },

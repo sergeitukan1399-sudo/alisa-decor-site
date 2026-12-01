@@ -18,6 +18,7 @@ async function session(request, env) {
   if (!exp || !sig || Date.now() > +exp) return null;
   return eq(sig, await hmac(pw, exp + '.' + who)) ? { who: decodeURIComponent(atob(who || '')) || 'Админ' } : null;
 }
+const FLUX_PROMPT = 'Edit image 1. Keep the balloon arrangement exactly as it is: the same balloons, the same number of balloons, the same colors, shapes, sizes and positions, the same ribbons, bows, weights, boxes and foil figures, and the same text, letters and numbers on the balloons. Do not redraw or restyle the arrangement. Replace only the background: remove the room, walls, floor, furniture and any objects, and put the arrangement on a seamless matte light gray studio backdrop, color #C9C9CC, with no visible horizon line, exactly like the background, brightness and lighting of image 2. Soft diffused studio light. A very soft, subtle shadow of the whole arrangement on the backdrop, slightly to the right, and small soft contact shadows on the floor under the weights. The arrangement is centered horizontally and fully visible, nothing is cropped, with empty gray background around it on all sides. Do not copy any objects from image 2. Photorealistic product photo for an online shop.';
 const dateOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
 const int = v => (v === '' || v == null) ? null : Math.max(0, Math.round(Number(v) || 0));
 
@@ -242,6 +243,27 @@ export async function onRequest({ request, env }) {
       } finally { await D.prepare('DELETE FROM images WHERE key = ?').bind(key).run(); }
     } catch (e) { errs.push('cf.image: ' + (e && e.message || e)); }
     return json({ ok: false, error: errs.join(' | ') }, 502);
+  }
+
+  // ---- замена фона генеративной моделью FLUX.2 [klein] 4B (Cloudflare Workers AI)
+  if (path === 'flux' && method === 'POST') {
+    if (!env.AI) return json({ ok: false, error: 'нет подключения Workers AI (AI)' }, 503);
+    const buf = new Uint8Array(await request.arrayBuffer());
+    if (!(buf[0] === 0xFF && buf[1] === 0xD8) || buf.length > 1500000) return json({ ok: false, error: 'Нужен JPG до 1,5 МБ' }, 400);
+    const form = new FormData();
+    form.append('prompt', FLUX_PROMPT);
+    form.append('input_image_0', new Blob([buf], { type: 'image/jpeg' }));
+    try { const ref = await env.ASSETS.fetch(new Request(url.origin + '/admin/ref-bg-512.jpg')); if (ref.ok) form.append('input_image_1', new Blob([await ref.arrayBuffer()], { type: 'image/jpeg' })); } catch (e) { }
+    form.append('width', '928'); form.append('height', '1024');
+    const fr = new Response(form);
+    let out;
+    try { out = await env.AI.run('@cf/black-forest-labs/flux-2-klein-4b', { multipart: { body: fr.body, contentType: fr.headers.get('content-type') } }); }
+    catch (e) { return json({ ok: false, error: 'ai: ' + (e && e.message || e) }, 502); }
+    const b64 = out && (out.image || (out.result && out.result.image));
+    if (!b64) return json({ ok: false, error: 'ai: пустой ответ ' + JSON.stringify(out).slice(0, 160) }, 502);
+    const bin = atob(String(b64).replace(/^data:[^,]+,/, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const ct = u[0] === 0x89 ? 'image/png' : u[0] === 0xFF ? 'image/jpeg' : 'image/webp';
+    return new Response(u, { headers: { 'Content-Type': ct, 'Cache-Control': 'no-store' } });
   }
 
   if (path === 'upload' && method === 'POST') {
