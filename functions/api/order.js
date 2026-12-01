@@ -11,7 +11,7 @@ export async function onRequest({ request, env }) {
   const tg = (m, b) => tgApi(env, m, b);
 
   if (request.method === 'GET') {
-    const out = { function: 'ok', host: 'cloudflare', TG_TOKEN: token ? 'set' : 'MISSING', TG_CHAT_ID: chat || 'MISSING', DB: env.DB ? 'connected' : 'MISSING', ADMIN_PASSWORD: env.ADMIN_PASSWORD ? 'set' : 'MISSING', IMAGES: env.IMAGES ? 'connected' : 'MISSING', AI: env.AI ? 'connected' : 'MISSING', POLLINATIONS_KEY: env.POLLINATIONS_KEY ? 'set' : 'MISSING', version: 'bg-4' };
+    const out = { function: 'ok', host: 'cloudflare', TG_TOKEN: token ? 'set' : 'MISSING', TG_CHAT_ID: chat || 'MISSING', DB: env.DB ? 'connected' : 'MISSING', ADMIN_PASSWORD: env.ADMIN_PASSWORD ? 'set' : 'MISSING', IMAGES: env.IMAGES ? 'connected' : 'MISSING', AI: env.AI ? 'connected' : 'MISSING', version: 'bg-4' };
     if (env.DB) { try { const D = await db(env); const r = await D.prepare('SELECT COUNT(*) n FROM orders').first(); out.orders_in_db = r.n; } catch (e) { out.DB = 'ERROR: ' + e.message; } }
     if (token) {
       const me = await tg('getMe', {}); out.bot = me.ok ? '@' + me.result.username : 'ERROR: ' + me.description;
