@@ -480,7 +480,7 @@ function pForm(p,isNew){
   $("#ov .sb").innerHTML=
    '<div class="card"><h4>Фото</h4><div class="phedit"><div class="phbox" id="phb">'+(p.photo?'<img src="'+esc(phSrc(p.photo))+'" alt="">':'Фото пока нет')+'</div>'+
     '<div><input type="file" id="pfile" accept="image/*" class="hidden"><button type="button" class="btn soft" id="ppick">'+(p.photo?'Заменить фото':'Выбрать фото')+'</button>'+
-    '<p style="font-size:13px;color:var(--muted);margin-top:8px">Лучше вертикальное фото на однотонном фоне. Карточка на сайте почти квадратная, как в превью.</p>'+
+    '<p style="font-size:13px;color:var(--muted);margin-top:8px">Лучше вертикальное фото на однотонном фоне. Карточка на сайте почти квадратная, как в превью.</p><div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)"><button type="button" class="btn sm" id="pgpt" style="background:#10A37F">Сделать фон в ChatGPT</button><p id="pgpts" style="font-size:13px;color:var(--ink-2);margin-top:8px">Откроется ChatGPT с готовым промптом. Выбранное фото скопируется — вставьте его в чат (Ctrl+V или скрепка), отправьте, скачайте результат и загрузите сюда кнопкой «Выбрать фото».</p></div>'+
     '<div id="pbg" class="hidden" style="margin-top:12px"><button type="button" class="btn sm" id="prm">Убрать фон, как в каталоге</button> <button type="button" class="btn sm line hidden" id="pundo">Вернуть исходный фон</button><p id="pbgs" style="font-size:13px;color:var(--muted);margin-top:6px" role="status"></p></div><div id="padj" class="hidden" style="margin-top:12px"><div class="opts" style="margin-bottom:10px"><label class="opt"><input type="radio" name="pm" value="contain" checked><span>Целиком, серый фон</span></label><label class="opt"><input type="radio" name="pm" value="cover"><span>Заполнить карточку</span></label></div>'+
     '<div class="f"><label for="ppos">Сдвиг кадра</label><input class="range" type="range" id="ppos" min="0" max="100" value="50"></div><div class="f"><label for="pzoom">Масштаб</label><input class="range" type="range" id="pzoom" min="100" max="200" value="100"></div></div></div></div></div>'+
    '<div class="card"><h4>Описание</h4><div class="f"><label for="pn">Название</label><input class="inp" id="pn" value="'+esc(p.name)+'" placeholder="Например: Коробка-сюрприз «Щенячий патруль»"></div>'+
@@ -515,6 +515,14 @@ function pForm(p,isNew){
     im.onload=function(){img=im;orig=im;cut=false;edgeC=null;$("#pbg").classList.remove("hidden");$("#prm").classList.remove("hidden");$("#pundo").classList.add("hidden");$("#pbgs").textContent="";$("#padj").classList.remove("hidden");pos=50;$("#ppos").value=pos;render()};
     im.onerror=function(){$("#perr").textContent="Не получилось открыть это фото. Попробуйте JPG или PNG."};im.src=u});
 
+
+  $("#pgpt").addEventListener("click",function(){var st=$("#pgpts"),copied=false;
+    try{if(navigator.clipboard&&window.ClipboardItem){
+      var item=orig?new ClipboardItem({"image/png":pngOf(orig),"text/plain":new Blob([GPT_PROMPT],{type:"text/plain"})}):new ClipboardItem({"text/plain":new Blob([GPT_PROMPT],{type:"text/plain"})});
+      navigator.clipboard.write([item]).then(function(){copied=true;st.innerHTML=orig?"<b>Фото скопировано.</b> В ChatGPT нажмите Ctrl+V (на телефоне — скрепка → выберите фото), проверьте, что промпт уже в поле, и отправьте. Готовую картинку скачайте и загрузите сюда через «Выбрать фото».":"<b>Промпт скопирован.</b> Прикрепите фото в ChatGPT скрепкой и отправьте."}).catch(function(){fallbackText()})}
+      else fallbackText()}catch(e){fallbackText()}
+    function fallbackText(){if(navigator.clipboard)navigator.clipboard.writeText(GPT_PROMPT).catch(function(){});st.innerHTML="В ChatGPT прикрепите фото скрепкой. Если промпт не появился в поле — вставьте его (он скопирован) и отправьте."}
+    window.open("https://chatgpt.com/?q="+encodeURIComponent(GPT_PROMPT),"_blank","noopener")});
   $("#prm").addEventListener("click",function(){var b=this,st=$("#pbgs");b.disabled=true;
     var serr="";serverBg(orig,function(t){st.textContent=t}).catch(function(e){serr=e.message;st.textContent="Сервер не смог ("+e.message+"), пробуем на этом устройстве…";return removeBg(orig,function(t){st.textContent=t})}).then(function(c){img=c;cut=true;mode="contain";$('input[name="pm"][value="contain"]').checked=true;pos=50;zoom=100;$("#ppos").value=50;$("#pzoom").value=100;render();
       b.disabled=false;b.classList.add("hidden");$("#pundo").classList.remove("hidden");st.textContent="Готово. Проверьте края: если что-то срезало — верните исходный фон."})
@@ -677,6 +685,16 @@ function drawShadows(x,img,dx,dy,dw,dh){
   S.feet.forEach(function(f){var cx=dx+f.x*dw,cy=dy+f.y*dh,rx=Math.min(dw*.07,Math.max(8,f.w*dw*.6)),g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,"rgba(30,26,44,.32)");g.addColorStop(.5,"rgba(30,26,44,.12)");g.addColorStop(1,"rgba(30,26,44,0)");
     x.save();x.translate(cx+rx*.2,cy+1);x.scale(rx*1.5,Math.max(6,rx*.2));x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,Math.PI*2);x.fill();x.restore()});
   x.restore()}
+
+
+/* ---------- ChatGPT: промпт для замены фона ---------- */
+var GPT_PROMPT=["Отредактируй эту фотографию: замени ТОЛЬКО фон. Композицию из шаров не перерисовывай и не улучшай — она должна остаться точной копией оригинала.","",
+"Сохрани без изменений:","— количество шаров, их размеры, форму и взаимное расположение;","— все цвета и оттенки, блики, отражения и прозрачность (включая конфетти внутри шаров);","— все надписи, буквы и цифры — точно те же слова, шрифт и написание, ничего не переписывай;","— ленты, банты, грузики, коробки, фигурные шары — как на фото, ничего не добавляй и не убирай;","— ракурс, масштаб и пропорции композиции.","",
+"Фон:","— ровный светло-серый студийный фон, цвет #CECED1 (RGB 206, 206, 209), матовый, без текстур, пятен, виньетки и узоров;","— стена плавно переходит в пол без видимой линии горизонта (бесшовный студийный фон);","— убери всё лишнее из исходного фона: стены, двери, мебель, предметы, людей, отражения.","",
+"Свет и тени:","— мягкий рассеянный студийный свет спереди-слева;","— очень мягкая, едва заметная тень от композиции на фоне, чуть вправо и назад;","— небольшие мягкие тени на полу под грузиками и в местах, где композиция касается пола;","— никаких резких, тёмных или длинных теней.","",
+"Кадр:","— вертикальный формат 4:5;","— композиция целиком в кадре, по центру, со свободным фоном сверху, снизу и по бокам (примерно 7–10% от размера кадра);","— высокое качество, фотореалистично, как предметная съёмка для интернет-магазина."].join("\n");
+function pngOf(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,2000/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  return new Promise(function(res){c.toBlob(res,"image/png")})}
 
 /* ---------- clients ---------- */
 var cq="";
