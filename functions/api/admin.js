@@ -19,6 +19,7 @@ async function session(request, env) {
   return eq(sig, await hmac(pw, exp + '.' + who)) ? { who: decodeURIComponent(atob(who || '')) || 'Админ' } : null;
 }
 const FLUX_PROMPT = 'Change only the background of this photo. Keep the balloon arrangement from this photo exactly as it is: the same balloons, the same number of balloons, the same colors, shapes, sizes and positions, the same ribbons, bows, weights, boxes and foil figures, and the same text, letters and numbers on the balloons. Do not replace, redraw or restyle the arrangement and do not add any new balloons or objects. Remove the room, walls, doors, floor, furniture and all other objects behind the arrangement. New background: a seamless matte light gray studio backdrop, color #C9C9CC, even and clean, with no visible horizon line. Soft diffused studio light, a very soft subtle shadow of the arrangement on the backdrop and small soft contact shadows under the weights. The whole arrangement stays fully visible in the center of the frame with empty gray space around it. Photorealistic product photo.';
+const POLL_PROMPT = 'Edit this photo: change only the background. Keep the balloon arrangement exactly the same as in the photo: same balloons and their number, colors, shapes, sizes and positions, same ribbons, bows, weights, boxes and foil figures, same text, letters and numbers. Do not redraw, restyle or replace the arrangement and add nothing new. Remove the room, walls, doors, floor, furniture and all objects behind it. New background: seamless matte light gray studio backdrop, color #C9C9CC, even, no horizon line. Soft diffused studio light, very soft subtle shadow of the arrangement on the backdrop, small soft contact shadows under the weights. Arrangement centered, fully visible, nothing cropped, empty gray space around it. Photorealistic product photo.';
 const dateOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
 const int = v => (v === '' || v == null) ? null : Math.max(0, Math.round(Number(v) || 0));
 
@@ -263,6 +264,32 @@ export async function onRequest({ request, env }) {
     const bin = atob(String(b64).replace(/^data:[^,]+,/, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     const ct = u[0] === 0x89 ? 'image/png' : u[0] === 0xFF ? 'image/jpeg' : 'image/webp';
     return new Response(u, { headers: { 'Content-Type': ct, 'Cache-Control': 'no-store' } });
+  }
+
+  // ---- замена фона через Pollinations.ai (сторонний сервис; нужен ключ POLLINATIONS_KEY из enter.pollinations.ai)
+  if (path === 'pollinations' && method === 'POST') {
+    const key = (env.POLLINATIONS_KEY || '').trim();
+    if (!key) return json({ ok: false, error: 'не задан ключ POLLINATIONS_KEY в настройках Cloudflare' }, 503);
+    const buf = new Uint8Array(await request.arrayBuffer());
+    if (!(buf[0] === 0xFF && buf[1] === 0xD8) || buf.length > 3000000) return json({ ok: false, error: 'Нужен JPG до 3 МБ' }, 400);
+    const want = (url.searchParams.get('model') || '').replace(/[^a-z0-9-]/gi, '');
+    const models = want ? [want] : (env.POLLINATIONS_MODELS || 'nanobanana,gptimage,kontext').split(',').map(x => x.trim()).filter(Boolean);
+    const tmp = 'tmp/' + crypto.randomUUID() + '.jpg';
+    await D.prepare('INSERT INTO images (key, type, data, created_at) VALUES (?, ?, ?, ?)').bind(tmp, 'image/jpeg', buf, nowIso()).run();
+    const errs = [];
+    try {
+      for (const m of models) {
+        const q = new URLSearchParams({ model: m, image: url.origin + '/api/img/' + tmp, width: '928', height: '1024', nologo: 'true', private: 'true', safe: 'false', seed: String(Math.floor(Math.random() * 1e6)) });
+        let r;
+        try { r = await fetch('https://gen.pollinations.ai/image/' + encodeURIComponent(POLL_PROMPT) + '?' + q, { headers: { Authorization: 'Bearer ' + key } }); }
+        catch (e) { errs.push(m + ': ' + (e && e.message || e)); continue; }
+        const ct = r.headers.get('Content-Type') || '';
+        if (r.ok && ct.startsWith('image/')) return new Response(r.body, { headers: { 'Content-Type': ct, 'Cache-Control': 'no-store', 'X-Model': m } });
+        let t = ''; try { t = (await r.text()).slice(0, 160); } catch (e) { }
+        errs.push(m + ': ' + r.status + ' ' + t.replace(/\s+/g, ' '));
+      }
+    } finally { await D.prepare('DELETE FROM images WHERE key = ?').bind(tmp).run(); }
+    return json({ ok: false, error: errs.join(' | ') }, 502);
   }
 
   if (path === 'upload' && method === 'POST') {
