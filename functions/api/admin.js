@@ -68,7 +68,7 @@ export async function onRequest({ request, env }) {
     if (st && st !== 'all') { if (st === 'active') w.push("status IN ('new','accepted')"); else { w.push('status = ?'); a.push(st); } }
     if (from) { w.push('event_date >= ?'); a.push(from); }
     if (to) { w.push('event_date <= ?'); a.push(to); }
-    if (q) { w.push('(name LIKE ? OR phone LIKE ? OR num LIKE ? OR items LIKE ? OR addr LIKE ?)'); const l = '%' + q + '%'; a.push(l, '%' + q.replace(/\D/g, '') + '%', l, l, l); }
+    if (q) { const l = '%' + q + '%', dg = q.replace(/\D/g, ''); const ph = dg.length >= 3 ? '%' + dg + '%' : null; w.push('(name LIKE ? OR num LIKE ? OR items LIKE ? OR addr LIKE ?' + (ph ? ' OR phone LIKE ?' : '') + ')'); a.push(l, l, l, l); if (ph) a.push(ph); }
     const order = from || to ? "ORDER BY event_date, CASE WHEN event_time = '' OR event_time = 'Любое время' THEN 'zz' ELSE event_time END, id" : 'ORDER BY id DESC';
     const rows = await all(`SELECT id, num, created_at, source, status, name, phone, how, town, addr, sum, delivery_fee, event_date, event_time, items, note FROM orders ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ${order} LIMIT 300`, ...a);
     return json({ ok: true, orders: rows });
@@ -128,13 +128,13 @@ export async function onRequest({ request, env }) {
   // ---- клиенты
   if (path === 'customers' && method === 'GET') {
     const q = (url.searchParams.get('q') || '').trim();
-    const w = q ? 'WHERE c.name LIKE ?1 OR c.phone LIKE ?2' : '';
+    const dgq = q.replace(/\D/g, ''), w = q ? (dgq.length >= 3 ? 'WHERE c.name LIKE ?1 OR c.phone LIKE ?2' : 'WHERE c.name LIKE ?1') : '';
     const st = D.prepare(`SELECT c.phone, c.name, c.note, c.created_at,
         (SELECT COUNT(*) FROM orders o WHERE o.phone = c.phone AND o.status != 'cancel') orders,
         (SELECT COALESCE(SUM(o.sum),0) FROM orders o WHERE o.phone = c.phone AND o.status = 'done') spent,
         (SELECT MAX(COALESCE(NULLIF(o.event_date,''), substr(o.created_at,1,10))) FROM orders o WHERE o.phone = c.phone) last
       FROM customers c ${w} ORDER BY last DESC, c.created_at DESC LIMIT 300`);
-    const rows = (await (q ? st.bind('%' + q + '%', '%' + q.replace(/\D/g, '') + '%') : st).all()).results || [];
+    const rows = (await (q ? (dgq.length >= 3 ? st.bind('%' + q + '%', '%' + dgq + '%') : st.bind('%' + q + '%')) : st).all()).results || [];
     return json({ ok: true, customers: rows });
   }
   m = path.match(/^customers\/(.+)$/);

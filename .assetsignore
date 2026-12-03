@@ -10,3 +10,4 @@ tools
 .wrangler
 .dev.vars
 .gitignore
+tests
