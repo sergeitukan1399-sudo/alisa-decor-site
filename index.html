@@ -1813,6 +1813,10 @@ a.cg-link:hover .cg-ic{border-color:rgba(107,75,216,.35);background:#EEE8FA;colo
 #app.pg-in{animation:pgIn .28s ease-out}
 @media (prefers-reduced-motion:reduce){#app.pg-in{animation:none}}
 @media (min-width:861px){#cats,#hits,#new,#how,#reviews,#faq{scroll-margin-top:84px}}
+/* меню: активный пункт — только сиреневый текст, без овала */
+.hdr .menu a,.hdr .menu a:hover,.hdr .menu a.on,body:not(.home) .hdr .menu a:hover,body.hstick .hdr .menu a:hover{background:none!important;box-shadow:none!important}
+.hdr .menu a:hover{color:#6B44C2!important}
+.hdr .menu a.on{color:#6B44C2!important;font-weight:600}
 </style>
 </head>
 <body>
