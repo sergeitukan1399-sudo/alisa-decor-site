@@ -1809,6 +1809,11 @@ a.cg-link:hover .cg-ic{border-color:rgba(107,75,216,.35);background:#EEE8FA;colo
 .hs-l{left:-18px}.hs-r{right:-18px}
 .hs-b[hidden]{display:flex!important;opacity:0;pointer-events:none}
 @media (max-width:860px){#hits .hgrid.hs-row,#new .hgrid.hs-row{grid-auto-columns:calc((100% - 12px)/2.2);gap:12px;margin-right:-16px;padding-right:16px;scroll-padding-left:2px}.hs-b{display:none!important}}
+/* плавные переходы между разделами */
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+#app.pg-in{animation:pgIn .28s ease-out}
+@media (prefers-reduced-motion:reduce){#app.pg-in{animation:none}}
+@media (min-width:861px){#cats,#hits,#new,#how,#reviews,#faq{scroll-margin-top:84px}}
 </style>
 </head>
 <body>
@@ -2344,8 +2349,18 @@ var app=$("#app");
  $$('a[href^="#catalog/"]').forEach(function(a){var id=a.getAttribute("href").split("/")[1];if(id&&!ok[id]&&!a.closest("#app")){a.hidden=true;a.style.setProperty("display","none","important")}});
  if(!HAS_HITS)$$('a[href="#home/hits"],a[data-sortset="hits"]').forEach(function(a){if(!a.closest("#app")){a.hidden=true;a.style.setProperty("display","none","important")}});
 })();
-function route(){
+function jumpTo(fn){var r=document.documentElement;r.style.scrollBehavior="auto";void getComputedStyle(r).scrollBehavior;fn();r.style.scrollBehavior=""}
+function route(o){
   var h=(location.hash||"#home").slice(1).split("/");var page=h[0]||"home",arg=h[1];if(page==="order")arg=h.slice(1).join("/");
+  var prev=route.cur;
+  if(o&&o.nav&&page==="home"&&prev==="home"&&app.querySelector(".hero3")){
+    var ms0=document.getElementById("moreSheet");if(ms0)ms0.classList.add("hidden");mOpen(false);seo(page,arg);
+    $$("[data-nav]").forEach(function(a){var n=a.getAttribute("data-nav");a.classList.toggle("on",arg?n===arg:n==="home");if(a.classList.contains("on"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+    var tg=arg&&document.getElementById(arg);
+    if(tg)tg.scrollIntoView({behavior:"smooth",block:"start"});else window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  route.cur=page;
   var html;
   if(page==="home"){html=pHome()}
   else if(page==="catalog"){if(arg&&catBy(arg)){view.cat=arg}else if(!arg&&!view.q){view.cat="all"}else if(!arg){view.cat="all"}html=pCatalog()}
@@ -2362,14 +2377,15 @@ function route(){
   else html=pNotFound();
   document.body.classList.toggle("home",page==="home");document.body.classList.toggle("prodpage",page==="product");document.body.classList.toggle("cartpage",page==="cart"&&cart.length>0);$$("[data-tab]").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-tab")===page)});var ms=document.getElementById("moreSheet");if(ms)ms.classList.add("hidden");
   app.innerHTML=html;
+  if(prev&&prev!==page){app.classList.remove("pg-in");void app.offsetWidth;app.classList.add("pg-in")}
   seo(page,arg);if(window.mtSync)mtSync(page,arg);document.body.classList.toggle("copage",page==="checkout");
   $$(".menu a,.tabbar a,.drawer a").forEach(function(a){if(a.classList.contains("on"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   $$("[data-nav]").forEach(function(a){var n=a.getAttribute("data-nav");a.classList.toggle("on",page==="home"?(arg?n===arg:n==="home"):n===page);if(a.classList.contains("on"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   mOpen(false);
   if(page==="product"){var g=$("#pGal"),pc=$("#pCount");if(g&&pc){g.addEventListener("scroll",function(){var i=Math.round(g.scrollLeft/g.clientWidth);pc.textContent=(i+1)+" / "+g.children.length;$$("[data-thumb]").forEach(function(b,j){b.setAttribute("aria-pressed",j===i)})},{passive:true})}}
-  if(page==="home"){initChips();initRev();initCats();initHow();if(arg){var t=document.getElementById(arg);if(t){setTimeout(function(){t.scrollIntoView({behavior:"smooth"})},30);return}}}
+  if(page==="home"){initChips();initRev();initCats();initHow();if(arg){var t=document.getElementById(arg);if(t){jumpTo(function(){t.scrollIntoView({block:"start",behavior:"instant"})});return}}}
   if(page==="delivery"&&arg==="contacts"){var c=document.getElementById("contactsH");if(c){setTimeout(function(){c.scrollIntoView({behavior:"smooth"})},30);return}}
-  window.scrollTo(0,0);
+  jumpTo(function(){window.scrollTo({top:0,left:0,behavior:"instant"})});
 }
 var DEF_DESC="Готовые композиции из воздушных шаров в Комрате: день рождения, выписка, свадьба, юбилей. Фиксированные цены, без предоплаты, доставка по Гагаузии.";
 function setMeta(t,d){document.title=t;var m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",d||DEF_DESC);var o=document.querySelector('meta[property="og:title"]');if(o)o.setAttribute("content",t)}
@@ -2431,7 +2447,8 @@ function seo(page,arg){var B=" — Alisa Decor & Balloons",ld=null,crumbs=[["Г�
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!sh.hidden)open(false)});
   apply(get());
 })();
-var navN=0;window.addEventListener("hashchange",function(){navN++;route()});
+var navN=0;window.addEventListener("hashchange",function(){navN++;route({nav:1})});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#home/"]');if(!a||location.hash!==a.getAttribute("href"))return;e.preventDefault();var t=document.getElementById(a.getAttribute("href").split("/")[1]);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 
 /* ---------- cart ---------- */
 function updFav(){var n=Object.keys(favs).filter(function(k){return byId(k)}).length;$$("[data-fav-count]").forEach(function(e){e.textContent=n;e.hidden=!n})}
@@ -2539,7 +2556,7 @@ document.addEventListener("click",function(e){
   if(t.hasAttribute("data-back")){var bk=t.getAttribute("data-back");if(navN>0){history.back()}else{location.hash=bk?"#catalog/"+bk:"#catalog"}return}
   if(t.hasAttribute("data-q")){var q=$("#pq");q.textContent=Math.max(1,Math.min(20,+q.textContent+(+t.getAttribute("data-q"))));return}
   if(t.hasAttribute("data-cq")){var a=t.getAttribute("data-cq").split("|");var c=cart[+a[0]];c.qty=Math.max(1,Math.min(20,c.qty+(+a[1])));saveCart();route();return}
-  if(t.hasAttribute("data-qi")||t.hasAttribute("data-qd")){var qi=+(t.getAttribute("data-qi")||t.getAttribute("data-qd"));var cc=cart[qi];if(cc){cc.qty=Math.max(1,Math.min(20,cc.qty+(t.hasAttribute("data-qi")?1:-1)));saveCart();var sy=scrollY;route();scrollTo(0,sy)}return}
+  if(t.hasAttribute("data-qi")||t.hasAttribute("data-qd")){var qi=+(t.getAttribute("data-qi")||t.getAttribute("data-qd"));var cc=cart[qi];if(cc){cc.qty=Math.max(1,Math.min(20,cc.qty+(t.hasAttribute("data-qi")?1:-1)));saveCart();var sy=scrollY;route();jumpTo(function(){scrollTo({top:sy,left:0,behavior:"instant"})})}return}
   if(t.hasAttribute("data-rm")){cart.splice(+t.getAttribute("data-rm"),1);saveCart();route();toast("Удалено из корзины");return}
   if(t.id==="toS2"){grab();if(v1()){co.step=2;ev("step2");route()}else firstBad();return}
   if(t.id==="backS1"){grab();co.step=1;route();return}
@@ -2612,7 +2629,7 @@ function applyCatalog(list){if(!list||!list.length)return false;
   return true}
 route();
 if(window.fetch&&/^https?:/.test(location.protocol))fetch("/api/catalog").then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.products)return;try{localStorage.setItem("alisa-catalog",JSON.stringify(j.products))}catch(e){}
-  if(applyCatalog(j.products)){var y=window.scrollY;route();window.scrollTo(0,y)}}).catch(function(){});
+  if(applyCatalog(j.products)){var y=window.scrollY;route();jumpTo(function(){window.scrollTo({top:y,left:0,behavior:"instant"})})}}).catch(function(){});
 })();
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-sortset]");if(a&&window.__setSort)window.__setSort(a.getAttribute("data-sortset"))},true);
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#home"]');if(!a)return;var h=location.hash;if(h===""||h==="#"||h==="#home"){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});}},true);
